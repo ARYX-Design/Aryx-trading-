@@ -30,6 +30,26 @@ async function fetchDaily(sym) {
   return { error: lastErr };
 }
 
+/* The last ~day of hourly candles: the live price and every low since a
+   given time, for the stop-loss check between daily closes. */
+async function fetchRecent(sym) {
+  const q = '/api/v3/klines?symbol=' + encodeURIComponent(sym) + '&interval=1h&limit=30';
+  let lastErr = 'no_data';
+  for (const h of HOSTS) {
+    try {
+      const r = await fetch(h + q, { headers: { 'User-Agent': 'aryx-alerts/1.0' } });
+      if (r.status === 400) return { error: 'unknown_symbol' };
+      if (!r.ok) { lastErr = 'http_' + r.status; continue; }
+      const j = await r.json();
+      if (Array.isArray(j) && j.length) {
+        return { price: +j[j.length - 1][4], bars: j.map(x => ({ t: x[0], low: +x[3] })) };
+      }
+      lastErr = 'empty';
+    } catch (e) { lastErr = 'fetch_failed'; }
+  }
+  return { error: lastErr };
+}
+
 function cross(d, kind) {
   const c = core.coreCrossCompute(d, DAY, kind);
   return c ? { px: c.px, beyond: c.beyond || null } : null;
@@ -84,4 +104,4 @@ async function signalFor(sym) {
   return dailySignal(f.rows);
 }
 
-module.exports = { normSymbol, fetchDaily, dailySignal, signalFor };
+module.exports = { normSymbol, fetchDaily, fetchRecent, dailySignal, signalFor };

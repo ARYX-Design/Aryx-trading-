@@ -41,6 +41,13 @@ module.exports = async function handler(req, res) {
       created_at timestamptz NOT NULL DEFAULT now(),
       PRIMARY KEY (user_id, symbol)
     )`;
+    await sql`ALTER TABLE signal_alerts
+      ADD COLUMN IF NOT EXISTS stop_px double precision,
+      ADD COLUMN IF NOT EXISTS entry_px double precision,
+      ADD COLUMN IF NOT EXISTS exit_px double precision,
+      ADD COLUMN IF NOT EXISTS stop_set_at timestamptz,
+      ADD COLUMN IF NOT EXISTS stop_hit_at timestamptz,
+      ADD COLUMN IF NOT EXISTS exit_warned bigint`;
     await sql`CREATE TABLE IF NOT EXISTS alerts_meta (
       k text PRIMARY KEY,
       at timestamptz NOT NULL DEFAULT now()
