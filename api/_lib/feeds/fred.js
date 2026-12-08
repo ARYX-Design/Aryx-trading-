@@ -116,7 +116,7 @@ module.exports = async function handler(req, res) {
   await Promise.all(ids.map(function (id) {
     return fetchSeries(id, key, days, maxPoints)
       .then(function (s) { if (s) out[id] = s; })
-      .catch(function (e) { console.error('[aryx] fred', id, e && e.message); });
+      .catch(function (e) { console.error('[aryx] fred', id, e && e.message, e && e.cause ? (e.cause.code || e.cause.message || String(e.cause)) : ''); });
   }));
 
   if (Object.keys(out).length) res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=7200');

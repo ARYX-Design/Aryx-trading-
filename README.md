@@ -56,7 +56,8 @@ api/                Vercel serverless functions
   auth/             signup · verify · resend · login · logout · me
   feed/[name].js    One function for all market-data feeds: /api/feed/fred · stocks ·
                     world · metals · market (old /api/<name> paths are rewritten to it)
-  _lib/             db (Neon) · util (crypto/session) · email (Resend) · signal (daily signal
+  _lib/             db (Neon; creates the schema on first use) · schema · util (crypto/session) ·
+                    email (Resend) · signal (daily signal
                     on closed Binance candles) · alert-email (the alert email)
   _lib/feeds/       the feed handlers (FRED, stocks, GDELT world news, metals, Twelve Data)
 db/schema.sql       Database schema
@@ -76,9 +77,9 @@ vercel.json         Static hosting + security/cache headers + the daily alerts c
 3. **Set env vars** in Vercel → Settings → Environment Variables (see `.env.example`):
    `DATABASE_URL`, `SESSION_SECRET`, `INIT_SECRET`, and optionally `RESEND_API_KEY` +
    `EMAIL_FROM`.
-4. **Deploy**, then initialize the database once:
-   `https://YOUR-APP.vercel.app/api/init?secret=YOUR_INIT_SECRET`
-   (or run `db/schema.sql` in the Neon SQL editor).
+4. **Deploy.** The tables are created automatically the first time the app touches the
+   database. (`https://YOUR-APP.vercel.app/api/init?secret=YOUR_INIT_SECRET` or running
+   `db/schema.sql` in the Neon SQL editor still work if you prefer to do it up front.)
 5. Open the site, click **Start free trial**, and complete signup → verification.
 
 **Email:** with `RESEND_API_KEY` + `EMAIL_FROM` set, codes are emailed. Without them, the
