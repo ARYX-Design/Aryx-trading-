@@ -47,19 +47,22 @@ index.html          Landing page + auth modal
 app.html            Trading dashboard (live chart + indicators)
 css/                styles.css (site) · app.css (dashboard)
 js/                 main.js (landing) · auth.js (auth client) · app.js (dashboard)
+                    signal-core.js (Signal Core v3 + trade levels, shared by app.html and the server)
 api/                Vercel serverless functions
   init.js           One-time DB setup
+  alerts.js         Daily signal email alerts: per-user coin list + the once-a-day cron run
   auth/             signup · verify · resend · login · logout · me
   feed/[name].js    One function for all market-data feeds: /api/feed/fred · stocks ·
                     world · metals · market (old /api/<name> paths are rewritten to it)
-  _lib/             db (Neon) · util (crypto/session) · email (Resend)
+  _lib/             db (Neon) · util (crypto/session) · email (Resend) · signal (daily signal
+                    on closed Binance candles) · alert-email (the alert email)
   _lib/feeds/       the feed handlers (FRED, stocks, GDELT world news, metals, Twelve Data)
 db/schema.sql       Database schema
-vercel.json         Static hosting + security/cache headers
+vercel.json         Static hosting + security/cache headers + the daily alerts cron
 ```
 
 > **Vercel Hobby plan:** at most 12 serverless functions per deployment. The data feeds share one
-> dynamic function (`api/feed/[name].js`) so the project stays at 9 — add new feeds as modules in
+> dynamic function (`api/feed/[name].js`) so the project stays at 10 — add new feeds as modules in
 > `api/_lib/feeds/` rather than new files directly under `api/`.
 
 ## Deploy to Vercel + Neon
@@ -79,6 +82,13 @@ vercel.json         Static hosting + security/cache headers
 **Email:** with `RESEND_API_KEY` + `EMAIL_FROM` set, codes are emailed. Without them, the
 app runs in **DEV mode** and shows the code in the verification dialog so you can test
 end-to-end before wiring up a domain.
+
+**Signal alerts:** need the database and Resend (`RESEND_API_KEY` + `EMAIL_FROM`). A Resend
+account without its own verified domain only delivers to the address that owns the account.
+Optional: `CRON_SECRET` (any long random string) locks `/api/alerts?cron=1` to Vercel's
+scheduler; without it, runs are throttled to one per 15 minutes and still only email on a real
+change. `APP_URL` overrides the link used in emails. The cron (`vercel.json`) runs once a day
+after the 00:00 UTC daily close; `api/alerts.js` runs in `fra1` so Binance data isn't geo-blocked.
 
 ## Run locally
 
@@ -122,6 +132,13 @@ and VWAP on live candles:
   stop-loss/take-profit, signals read on closed candles only. "🤖 Auto-trade this signal" in the Terminal
   points the bot at the coin and timeframe on screen. The leaderboard replays every strategy on up to 1,000
   candles and compares it with buy-and-hold. Runs in the browser while Aryx is open; state in localStorage.
+- **🔔 Signal alerts by email — trade it yourself** — "🔔 Email me when it changes" in the Terminal (any
+  Binance USDT coin, up to 10 per account; needs an email account). Once a day after the 00:00 UTC close the
+  server computes each coin's daily signal with the same `js/signal-core.js` the Terminal runs, on closed
+  candles, and emails you only when the call changes (BUY / SELL / HOLD): what to do by hand, the exit
+  line, the 3× daily ATR safety stop to place as a stop-loss order, and the targets with the share of past
+  BUY signals that reached them. Confirmation email on subscribe, "Send test" and Remove in **My alerts**,
+  one-click stop link in every email. No exchange keys, no orders — you place every trade yourself.
 - **🎯 Take-profit & stop — measured, not guessed** — replayed on the signal's own trades (11 coins; daily
   2018–2026, 4h from 2022, 1h from 2023; 0.1% fees). The best stop is the signal's own exit: no fixed-%,
   ATR, trailing or chart-structure stop beat it (average loser ≈ −5%). Take-profits cut the winners that pay

@@ -61,6 +61,18 @@ function verifySession(token) {
   } catch (e) { return null; }
 }
 
+/* ---------- purpose-bound link signatures ----------
+   For links like "stop alerts" in emails. Domain-separated from session
+   tokens and a different shape, so a link can never be used as a login. */
+function signTag(purpose, value) {
+  return crypto.createHmac('sha256', SESSION_SECRET)
+    .update('aryx-tag|' + purpose + '|' + value).digest('hex').slice(0, 32);
+}
+function checkTag(purpose, value, tag) {
+  const a = Buffer.from(String(tag || '')); const b = Buffer.from(signTag(purpose, value));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /* ---------- cookies ---------- */
 function parseCookies(req) {
   const out = {};
@@ -119,6 +131,6 @@ function trialInfo(trialEndsAt) {
 module.exports = {
   SESSION_COOKIE, SESSION_DAYS, TRIAL_DAYS,
   hashPassword, verifyPassword, makeCode, hashCode,
-  signSession, verifySession, setSessionCookie, clearSessionCookie, getSession, parseCookies,
+  signSession, verifySession, signTag, checkTag, setSessionCookie, clearSessionCookie, getSession, parseCookies,
   readBody, json, normalizeEmail, validEmail, trialInfo
 };

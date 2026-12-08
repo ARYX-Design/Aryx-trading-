@@ -22,3 +22,18 @@ CREATE TABLE IF NOT EXISTS verification_codes (
 );
 
 CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes (email);
+
+-- Daily signal email alerts (api/alerts.js also creates these on first use)
+CREATE TABLE IF NOT EXISTS signal_alerts (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  symbol text NOT NULL,                 -- Binance pair, e.g. BTCUSDT
+  last_call text,                       -- buy | sell | hold — the call last emailed
+  last_close bigint,                    -- close time (ms) of the last daily candle checked
+  last_sent_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, symbol)
+);
+CREATE TABLE IF NOT EXISTS alerts_meta (
+  k text PRIMARY KEY,                   -- throttles: 'cron', 'test:<user id>'
+  at timestamptz NOT NULL DEFAULT now()
+);

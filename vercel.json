@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/alerts.js": { "regions": ["fra1"], "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/alerts?cron=1", "schedule": "10 0 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/fred", "destination": "/api/feed/fred" },
     { "source": "/api/stocks", "destination": "/api/feed/stocks" },

@@ -31,6 +31,20 @@ module.exports = async function handler(req, res) {
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
     await sql`CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes (email)`;
+    // daily signal email alerts (api/alerts.js also creates these on first use)
+    await sql`CREATE TABLE IF NOT EXISTS signal_alerts (
+      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      symbol text NOT NULL,
+      last_call text,
+      last_close bigint,
+      last_sent_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (user_id, symbol)
+    )`;
+    await sql`CREATE TABLE IF NOT EXISTS alerts_meta (
+      k text PRIMARY KEY,
+      at timestamptz NOT NULL DEFAULT now()
+    )`;
     return json(res, 200, { ok: true, message: 'Database initialized.' });
   } catch (e) {
     console.error(e);
