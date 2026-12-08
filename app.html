@@ -7499,8 +7499,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     var ov = document.getElementById('alOv'); if (ov && !ov.hidden) panel();
   }
 
+  function px(v) {
+    var F = window.AryxFX;
+    return (F ? F.s() : '$') + (+(F ? F.v(v) : v)).toLocaleString(undefined, { maximumSignificantDigits: 5 });
+  }
   function when(a) {
     var parts = [];
+    if (a.lastCall === 'buy' && a.stopHitAt) parts.push('🛑 stop hit');
+    else if (a.lastCall === 'buy' && a.stop != null) parts.push('stop ' + px(a.stop));
     if (a.lastSentAt) parts.push('last email ' + new Date(a.lastSentAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }));
     if (a.lastClose) parts.push('checked ' + new Date(a.lastClose).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }));
     return parts.join(' · ') || 'waiting for the next daily close';
@@ -7509,7 +7515,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     var box = document.getElementById('alBox'); if (!box) return;
     var h = '<button class="al-close" aria-label="Close" onclick="aryxAlert.close()">×</button>' +
       '<h3 id="alTitle">My signal alerts</h3>' +
-      '<p class="al-sub">You get an email when a coin\'s <b>daily</b> signal changes (BUY, SELL or HOLD), with what to do and the exit line, safety stop and targets. Checked once a day after the 00:00 UTC close.</p>';
+      '<p class="al-sub">You get an email when a coin\'s <b>daily</b> signal changes (BUY, SELL or HOLD), with what to do and the exit line, safety stop and targets. Checked once a day after the 00:00 UTC close. While a coin is on BUY you also get a <b>stop-loss alert</b> if it hits the safety stop, and a warning if it trades below the exit line during the day (checked about every 15 minutes).</p>';
     if (!st.ready || !st.authed) {
       h += '<div class="al-empty">' + (!st.ready ? (st.reason === 'db_not_configured' ? 'The server database isn\'t connected (DATABASE_URL in Vercel).' : 'The Aryx server isn\'t reachable from this copy of the app.')
         : 'Sign in with your Aryx email account to use alerts. <a href="index.html#signin">Sign in →</a>') + '</div>';

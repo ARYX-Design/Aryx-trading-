@@ -51,7 +51,8 @@ js/                 main.js (landing) · auth.js (auth client) · app.js (dashbo
                     fx.js (€/$ display currency: live EUR/USDT rate + header switch)
 api/                Vercel serverless functions
   init.js           One-time DB setup
-  alerts.js         Daily signal email alerts: per-user coin list + the once-a-day cron run
+  alerts.js         Signal email alerts: per-user coin list, the once-a-day cron run and the
+                    15-minute stop-loss check
   auth/             signup · verify · resend · login · logout · me
   feed/[name].js    One function for all market-data feeds: /api/feed/fred · stocks ·
                     world · metals · market (old /api/<name> paths are rewritten to it)
@@ -90,6 +91,11 @@ Optional: `CRON_SECRET` (any long random string) locks `/api/alerts?cron=1` to V
 scheduler; without it, runs are throttled to one per 15 minutes and still only email on a real
 change. `APP_URL` overrides the link used in emails. The cron (`vercel.json`) runs once a day
 after the 00:00 UTC daily close; `api/alerts.js` runs in `fra1` so Binance data isn't geo-blocked.
+The stop-loss check (`/api/alerts?stops=1`) is called every 15 minutes by the GitHub Actions workflow
+`.github/workflows/stop-alerts.yml` (Hobby crons are daily only). It needs no secret: it runs at most once per
+4 minutes and only emails on a real event. Set the repo variable `ARYX_APP_URL` if the site isn't on the
+default domain. GitHub pauses scheduled workflows after 60 days without commits — re-enable it in the
+Actions tab if that happens.
 
 ## Run locally
 
@@ -140,6 +146,10 @@ and VWAP on live candles:
   line, the 3× daily ATR safety stop to place as a stop-loss order, and the targets with the share of past
   BUY signals that reached them. Confirmation email on subscribe, "Send test" and Remove in **My alerts**,
   one-click stop link in every email. No exchange keys, no orders — you place every trade yourself.
+  **Stop-loss alerts:** while a coin is on BUY, the server checks the price about every 15 minutes and
+  emails once if it trades down to the safety stop from your BUY email ("🛑 stop hit — check your exchange
+  or sell"), and at most once a day if it is below the exit line before the daily close ("⚠️ a close below
+  $X ends the BUY"). My alerts shows each coin's stop.
 - **🎯 Take-profit & stop — measured, not guessed** — replayed on the signal's own trades (11 coins; daily
   2018–2026, 4h from 2022, 1h from 2023; 0.1% fees). The best stop is the signal's own exit: no fixed-%,
   ATR, trailing or chart-structure stop beat it (average loser ≈ −5%). Take-profits cut the winners that pay

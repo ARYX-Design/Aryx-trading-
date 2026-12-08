@@ -30,10 +30,16 @@ CREATE TABLE IF NOT EXISTS signal_alerts (
   last_call text,                       -- buy | sell | hold — the call last emailed
   last_close bigint,                    -- close time (ms) of the last daily candle checked
   last_sent_at timestamptz,
+  stop_px double precision,             -- safety stop from the last BUY email (stop-loss alert level)
+  entry_px double precision,            -- daily close of that BUY
+  exit_px double precision,             -- today's exit line (refreshed by the daily run)
+  stop_set_at timestamptz,
+  stop_hit_at timestamptz,              -- stop-loss alert sent for this trade
+  exit_warned bigint,                   -- close time (ms) of the day an exit warning went out
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, symbol)
 );
 CREATE TABLE IF NOT EXISTS alerts_meta (
-  k text PRIMARY KEY,                   -- throttles: 'cron', 'test:<user id>'
+  k text PRIMARY KEY,                   -- throttles: 'cron', 'stops', 'test:<user id>'
   at timestamptz NOT NULL DEFAULT now()
 );
