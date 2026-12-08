@@ -49,4 +49,28 @@ async function sendVerificationEmail(email, code) {
   }
 }
 
-module.exports = { sendVerificationEmail };
+/* Generic send (used by the daily signal alerts). Returns
+   { sent: true } or { sent: false, error } — never throws. */
+function emailConfigured() {
+  return !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+}
+async function sendEmail(to, subject, html, text) {
+  if (!emailConfigured()) return { sent: false, error: 'email_not_configured' };
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: to, subject: subject, html: html, text: text || undefined })
+    });
+    if (!r.ok) {
+      console.error('[aryx] Resend error', r.status, await r.text());
+      return { sent: false, error: 'email_failed', status: r.status };
+    }
+    return { sent: true };
+  } catch (e) {
+    console.error('[aryx] Resend exception', e);
+    return { sent: false, error: 'email_failed' };
+  }
+}
+
+module.exports = { sendVerificationEmail, sendEmail, emailConfigured };
