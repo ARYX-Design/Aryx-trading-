@@ -49,6 +49,10 @@
   .footer-brand{text-align:center;margin-top:18px;font-family:'Syne';font-weight:800;font-size:14px;letter-spacing:3px;background:linear-gradient(135deg,var(--sol2),var(--sol1));-webkit-background-clip:text;background-clip:text;color:transparent}
 
   .price-block{text-align:right}
+  .fx-sw{display:inline-flex;gap:2px;margin-top:8px;padding:2px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+  .fx-sw button{background:none;border:0;color:#93a1bd;font:600 11px/1 Inter,system-ui,sans-serif;padding:6px 9px;border-radius:6px;cursor:pointer}
+  .fx-sw button.on{background:rgba(20,241,149,.13);color:#14f195}
+  .fx-sw button:hover:not(.on){color:#e9eefc}
   .price{font-family:'Syne';font-weight:800;font-size:38px;line-height:1}
   .chg{font-size:13px;margin-top:4px;font-weight:700}
   .up{color:var(--buy)}.down{color:var(--sell)}
@@ -208,6 +212,10 @@
   .lvl-pct.buy{color:var(--buy)}.lvl-pct.sell{color:var(--sell)}
   .lvl-r{font-size:11px;color:var(--dim);text-align:right;font-weight:700}
   .lvl-foot{font-size:10px;color:var(--dim);margin-top:14px;line-height:1.6}
+  .lvl-mode{display:inline-flex;gap:4px;padding:3px;margin:-6px 0 14px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .lvl-mode button{background:none;border:0;color:var(--dim);font:600 11.5px/1 Inter,system-ui,sans-serif;padding:7px 11px;border-radius:7px;cursor:pointer}
+  .lvl-mode button.on{background:rgba(20,241,149,.12);color:var(--sol1,#14f195)}
+  .lvl-mode button:hover:not(.on){color:var(--txt)}
 
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
@@ -579,6 +587,7 @@
 </div>
 
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script src="js/fx.js?v=1"></script>
 <script>
   // fallback if primary CDN fails
   if(typeof THREE==='undefined'){
@@ -597,7 +606,7 @@
     const glass=document.getElementById('termGlass');
     if(!el)return;
     let price=64820, lastShown=price, haveReal=false;
-    const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+    const fmt=n=>AryxFX.m(n,0,0);
 
     async function fetchReal(){
       // try Binance, then CoinGecko; fail silently (keeps last value)
@@ -964,6 +973,7 @@
     <div class="price-block">
       <div class="price" id="price">—</div>
       <div class="chg" id="chg">loading…</div>
+      <div class="fx-sw" data-fx-switch></div>
       <button id="installBtn" class="install-btn">⤓ Install App</button>
     </div>
   </header>
@@ -2124,6 +2134,10 @@ function analyze(d){
   // ===== TAKE-PROFIT & STOP — measured on the signal's own trades (see LEVEL_STATS / tradeLevels) =====
   const atrV=atr(highs,lows,prices,14)||price*0.02;
   const levels=tradeLevels(d,core,price,atrV,verdict,!!d.full);
+  if(levels.dir==='short'&&d.full){                       // Spot mode: what close would turn a downtrend into a BUY
+    const src=core.mode==='daily'&&d.anchor&&d.anchor.raw?d.anchor.raw:d, ms=core.mode==='daily'?864e5:(TF_MS[d.tfKey]||864e5);
+    const u=coreCrossPrice(src,ms,'up');levels.buyAbove=u?u.px:null;levels.buyBeyond=u?u.beyond||null:null;
+  }
 
   // ===== DIVERGENCE DETECTION (price vs RSI and price vs OBV) =====
   const divs=detectDivergences(prices,r,obvArr);
@@ -2195,10 +2209,11 @@ function detectDivergences(prices,rsiArr,obvArr){
 
 // ---------- render ----------
 function num(n){
+  n=AryxFX.v(n);
   let dp=2;
   if(n<1)dp=n<0.01?6:4;
   else if(n>=1000)dp=2;
-  return '$'+n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+  return AryxFX.s()+n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
 }
 
 function render(d,tf){
@@ -2466,8 +2481,28 @@ function whyPlain(a,vText){
   return `<b>Plain English:</b> the call is <b class="${a.verdict}">${vText}</b> because ${Math.abs(c.net)} net of the 7 ${where} trend votes point ${c.dir>0?'up':'down'} — a ${side}.${c.timing==='pullback'?' The chart is also pulled back against that trend, which has been the better entry zone.':''} Expect it to be wrong on many individual candles; the edge is in staying with the trend.`;
 }
 
+// Spot (default) = buy and sell what you own, so a SELL has no stop or target: the trade is cash.
+// Futures = long + short, shows short-trade levels on SELL.
+function lvlMode(){try{return localStorage.getItem('aryx.lvlMode')==='futures'?'futures':'spot'}catch(e){return 'spot'}}
+window.aryxSetLvlMode=function(m){
+  try{localStorage.setItem('aryx.lvlMode',m==='futures'?'futures':'spot')}catch(e){}
+  try{if(lastChartData&&lastChartData.d)render(lastChartData.d,lastChartData.tf)}catch(e){}
+};
+// keep stacked labels readable: at least `gap` apart, inside [lo,hi], order kept
+function spreadLabels(items,gap,lo,hi){
+  items.sort((a,b)=>a.p-b.p);
+  let prev=-1e9;items.forEach(it=>{it.q=Math.max(it.p,prev+gap,lo);prev=it.q;});
+  const over=items.length?items[items.length-1].q-hi:0;
+  if(over>0){items[items.length-1].q=hi;for(let i=items.length-2;i>=0;i--)items[i].q=Math.min(items[i].q,items[i+1].q-gap);}
+  return items;
+}
 function renderLevels(a){
   const L=a.levels; if(!L)return '';
+  const mode=lvlMode();
+  const modeSw=`<div class="lvl-mode" role="group" aria-label="Trading type">
+      <button class="${mode==='spot'?'on':''}" onclick="aryxSetLvlMode('spot')" title="Buy and sell coins you own — no shorting">Spot · long only</button>
+      <button class="${mode==='futures'?'on':''}" onclick="aryxSetLvlMode('futures')" title="Show short-trade levels on SELL signals">Futures · long + short</button>
+    </div>`;
   const TS=L.tfStats, tfn={'15m':'15m','1h':'1h','4h':'4h',day:'daily',week:'weekly',month:'monthly'}[L.tf]||L.tf;
   const pct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
   const row=(tag,cls,val,basis,p,right)=>`
@@ -2481,7 +2516,7 @@ function renderLevels(a){
     <div class="pos-calc">
       <div class="pos-calc-h">📐 Position size — risk-based</div>
       <div class="pos-calc-row">
-        <label>Account $ <input id="pcAcct" type="number" min="0" value="${(function(){try{return localStorage.getItem('aryx_acct')||1000}catch(e){return 1000}})()}" oninput="calcPos()"></label>
+        <label>Account ${AryxFX.s()} <input id="pcAcct" type="number" min="0" value="${(function(){try{return localStorage.getItem('aryx_acct')||1000}catch(e){return 1000}})()}" oninput="calcPos()"></label>
         <label>Risk % <input id="pcRisk" type="number" min="0" step="0.1" value="${(function(){try{return localStorage.getItem('aryx_risk')||1}catch(e){return 1}})()}" oninput="calcPos()"></label>
       </div>
       <div class="pos-calc-out" id="pcOut"></div>
@@ -2496,7 +2531,7 @@ function renderLevels(a){
         <div class="v-label">current price</div>
         <div class="lvl-entry-val">${num(L.entry)}</div>
       </div>
-    </div>`;
+    </div>${modeSw}`;
   // ---- no trend: no trade — show what would start one ----
   if(L.dir==='none'){
     return `<div class="levels-card">
@@ -2509,6 +2544,22 @@ function renderLevels(a){
       <div class="lvl-foot">Computed by re-running the Terminal's engine on a hypothetical ${L.where}. Not financial advice.</div>
     </div>`;
   }
+  // ---- Spot + downtrend: nothing to set — say what to do and what would change the call ----
+  if(L.dir==='short'&&mode==='spot'){
+    const sym=(current&&current.symbol)||'it';
+    const pc=v=>v!=null?(v-L.entry)/L.entry*100:null;
+    return `<div class="levels-card">
+      ${head(L.active?'🎯 Spot: no trade — the signal is SELL':'🎯 Spot: no trade — downtrend (signal HOLD)',
+        `On spot you can only buy and sell what you own, so a downtrend has no stop-loss or take-profit to set: the trade is to <b>stay in cash</b>. If you still hold ${sym}, the signal says sell. These ${L.where}s would change the call — they move every candle.`)}
+      <div class="lvl-list">
+        ${row('BUY','tp',L.buyAbove,L.buyAbove!=null?'a '+L.where+' above this turns the signal to BUY — your entry':'no single '+L.where+' can turn it BUY yet — the downtrend needs more candles',pc(L.buyAbove),'entry')}
+        ${row('HOLD','tp',L.exit,L.exit!=null?'a '+L.where+' above this ends the SELL (turns HOLD) — still no buy':L.exitBeyond==='above'?'more than 60% above — the downtrend is very strong':'—',pc(L.exit),'')}
+        ${row('NOW','entry',L.entry,'current price',0,'')}
+      </div>
+      <div class="trail-hint">🧭 <b>How to use it:</b> wait. Once a ${L.where} lands above the BUY line, the Terminal turns BUY and this card shows your stop-loss (the exit line + a 3× daily ATR safety stop) and targets. Turn on <b>🔔 Email me when it changes</b> to get that by email. Trading futures? Switch to <b>Futures</b> above to see short-trade levels.</div>
+      <div class="lvl-foot">Lines found by re-running the Terminal's engine on a hypothetical ${L.where}. Not financial advice.</div>
+    </div>`;
+  }
   const isShort=L.dir==='short', S=L.stats, side=isShort?'SELL':'BUY';
   const state=L.active?(isShort?'SHORT — signal is SELL':'LONG — signal is BUY')
     :(isShort?'Downtrend, but the signal is HOLD (wait for a bounce) — levels for a short':'Uptrend, but the signal is HOLD (stretched — wait for a pullback) — levels for a long');
@@ -2517,7 +2568,10 @@ function renderLevels(a){
     : L.exitBeyond?(L.exitNow?`the trend call ends at the next ${L.where} wherever price closes`:`more than ${isShort?'60% above':'50% below'} — the trend is very strong`):'—';
   const vals=[L.safety,L.exit,L.entry,L.tp1,L.tp2,L.tp3].filter(v=>v!=null&&isFinite(v));
   const lo=Math.min(...vals),hi=Math.max(...vals),span=(hi-lo)||1,pos=v=>6+((v-lo)/span)*88;
-  const mark=(v,cls,t)=>v!=null&&isFinite(v)?`<span class="lvl-mark ${cls}" style="bottom:${pos(v)}%">${t}</span>`:'';
+  const mk=[[L.tp1,'tp','T1'],[L.tp2,'tp','T2'],[L.tp3,'tp','T3'],[L.exit,'sl','EXIT'],[L.safety,'sl','SAFETY']]
+    .filter(m=>m[0]!=null&&isFinite(m[0])).map(m=>({p:pos(m[0]),cls:m[1],t:m[2]}));
+  const marks=spreadLabels(mk,12,4,90).map(m=>`<span class="lvl-mark ${m.cls}" style="bottom:${m.q}%">${m.t}</span>`).join('')+
+    `<span class="lvl-mark entry" style="bottom:${Math.min(90,Math.max(4,pos(L.entry)))}%">now ${num(L.entry)}</span>`;
   const tRows=L.tps?L.tps.slice().reverse().map((t,j)=>row('T'+(3-j),'tp',t.v,`reached by ${t.odds}% of past ${side} signals (${t.atr}×ATR)`,t.pct,t.odds+'%')).join(''):
     row('TARGETS','tp',null,'not measured on '+tfn+' charts',null,'');
   const research=S&&TS?`
@@ -2533,7 +2587,7 @@ function renderLevels(a){
       <div class="lvl-track">
         <i class="lvl-zone-tp" style="${isShort?`top:${100-pos(L.entry)}%;bottom:0`:`bottom:${pos(L.entry)}%;top:0`}"></i>
         <i class="lvl-zone-sl" style="${isShort?`top:0;height:${100-pos(L.entry)}%`:`top:${100-pos(L.entry)}%;bottom:0`}"></i>
-        ${mark(L.entry,'entry','now '+num(L.entry))}${mark(L.tp1,'tp','T1')}${mark(L.tp2,'tp','T2')}${mark(L.tp3,'tp','T3')}${mark(L.exit,'sl','EXIT')}${mark(L.safety,'sl','SAFETY')}
+        ${marks}
       </div>
     </div>
     <div class="lvl-list">
@@ -2683,10 +2737,10 @@ function calcPos(){
   try{localStorage.setItem('aryx_acct',aEl.value);localStorage.setItem('aryx_risk',rEl.value);}catch(e){}
   const stopPx=L.safety!=null?L.safety:L.sl;
   const perUnit=Math.abs(L.entry-stopPx)||1e-9;
-  const riskUsd=acct*risk/100;
+  const acctUsd=AryxFX.toUsd(acct), riskUsd=acctUsd*risk/100;     // typed in the shown currency
   const units=riskUsd/perUnit;
   const notional=units*L.entry;
-  out.innerHTML=`Risking <b>$${riskUsd.toFixed(2)}</b> (${risk||0}% of $${acct.toLocaleString()}) → position <b>${units.toFixed(4)} ${current.symbol}</b> ≈ <b>$${notional.toLocaleString(undefined,{maximumFractionDigits:2})}</b> notional. If the safety stop at ${num(stopPx)} is hit, you lose ~${risk||0}% of the account${L.exit!=null&&!L.exitNow&&Math.abs(L.entry-L.exit)<Math.abs(L.entry-stopPx)?`; a normal exit at the signal line (${num(L.exit)}) would cost about $${(units*Math.abs(L.entry-L.exit)).toFixed(2)}`:''}.`;
+  out.innerHTML=`Risking <b>${AryxFX.m(riskUsd)}</b> (${risk||0}% of ${AryxFX.m(acctUsd,0,2)}) → position <b>${units.toFixed(4)} ${current.symbol}</b> ≈ <b>${AryxFX.m(notional,0,2)}</b> notional. If the safety stop at ${num(stopPx)} is hit, you lose ~${risk||0}% of the account${L.exit!=null&&!L.exitNow&&Math.abs(L.entry-L.exit)<Math.abs(L.entry-stopPx)?`; a normal exit at the signal line (${num(L.exit)}) would cost about ${AryxFX.m(units*Math.abs(L.entry-L.exit))}`:''}.`;
 }
 
 function cardMACD(a){
@@ -2842,6 +2896,10 @@ let _chartVis=null;     // {O,Hi,Lo,P,Tm,start} for crosshair tooltip
 function setChartMode(m){chartMode=m;reRenderChart();}
 let chartView=null; // {start, count} in index space, null = auto (last 90)
 let lastChartData=null; // cache {d,a,tf} for re-render on interaction
+window.addEventListener('aryx:fx',()=>{
+  try{if(lastChartData&&lastChartData.d)render(lastChartData.d,lastChartData.tf);}catch(e){}
+  try{renderWatch();}catch(e){}
+});
 
 function renderChart(d,a,tf){
   lastChartData={d,a,tf};
@@ -2867,8 +2925,9 @@ function renderChart(d,a,tf){
   // include high/low extents when in candle mode so wicks fit
   const extra = useCandles ? [...Hi.filter(x=>x),...Lo.filter(x=>x)] : [];
   // include trade levels in the y-range so entry/SL/TP lines are visible
-  const showLevels = a.verdict==='buy' || a.verdict==='sell';
   const Lv = a.levels;
+  const spotShort = !!(Lv && Lv.dir==='short' && lvlMode()==='spot');   // spot: no short-trade lines
+  const showLevels = (a.verdict==='buy' || a.verdict==='sell') && !spotShort;
   const lvlVals = showLevels&&Lv ? [Lv.entry,Lv.exit,Lv.safety,Lv.tp1,Lv.tp2].filter(v=>v!=null&&isFinite(v)) : [];
   const allP=[...P,...extra,...(T.boll?U.filter(x=>x):[]),...(T.boll?L.filter(x=>x):[]),...lvlVals];
   const min=Math.min(...allP),max=Math.max(...allP),rng=max-min||1;
@@ -2924,26 +2983,38 @@ function renderChart(d,a,tf){
 
   // ===== TRADE LEVELS: entry / stop / TP1-3 as labeled lines + zones (buy/sell only) =====
   let levelLines='';
-  if(showLevels&&Lv){
-    const fmtP=v=>v>=1000?v.toFixed(0):v>=1?v.toFixed(2):v.toFixed(5);
-    const rows=[
-      {v:Lv.tp2,c:'#00e08a',t:'T2 ~35%',p:Lv.tp2Pct},
-      {v:Lv.tp1,c:'#00e08a',t:'T1 ~60%',p:Lv.tp1Pct},
-      {v:Lv.entry,c:'#e6ecf2',t:'ENTRY',p:0},
-      {v:Lv.exit,c:'#ff3d5e',t:'EXIT',p:Lv.exitPct},
-      {v:Lv.safety,c:'#b0263f',t:'SAFETY',p:Lv.safetyPct},
-    ];
-    rows.forEach(r=>{
-      if(r.v==null||!isFinite(r.v))return;
-      const yy=y(r.v);
-      if(yy<pad-2||yy>pad+ch+2)return;
+  const fmtP=v=>{v=AryxFX.v(v);return AryxFX.s()+(v>=1000?v.toFixed(0):v>=1?v.toFixed(2):v.toFixed(5));};
+  // labelled horizontal lines; labels sit on the left (the newest candles are on the right) and never overlap
+  const drawLines=rows=>{
+    const pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+    const items=rows.filter(r=>r.v!=null&&isFinite(r.v)).map(r=>Object.assign({},r,{p:y(r.v)}))
+      .filter(r=>r.p>=pad-2&&r.p<=pad+ch+2);
+    let out='';
+    spreadLabels(items,20,pad+9,pad+ch-9).forEach(r=>{
       const dash=r.t==='ENTRY'?'2 3':'6 4';
-      const lbl=r.t==='ENTRY'?`ENTRY ${fmtP(r.v)}`:`${r.t} ${fmtP(r.v)} (${r.p>0?'+':''}${r.p.toFixed(1)}%)`;
-      const tw=lbl.length*6.2+12;
-      levelLines+=`<line x1="${pad}" y1="${yy}" x2="${W-pad}" y2="${yy}" stroke="${r.c}" stroke-width="1.3" stroke-dasharray="${dash}" opacity=".85" class="lvl-line"/>`+
-        `<rect x="${W-pad-tw}" y="${yy-9}" width="${tw}" height="18" rx="4" fill="rgba(7,9,13,.85)" stroke="${r.c}" stroke-width=".8"/>`+
-        `<text x="${W-pad-tw+6}" y="${yy+4}" fill="${r.c}" font-size="10.5" font-family="Space Mono" font-weight="700">${lbl}</text>`;
+      const lbl=r.t==='ENTRY'?`ENTRY ${fmtP(r.v)}`:`${r.t} ${fmtP(r.v)}${r.pct!=null?' ('+pc(r.pct)+')':''}`;
+      const tw=lbl.length*6.2+12, lx=pad+4;
+      out+=`<line x1="${pad}" y1="${r.p}" x2="${W-pad}" y2="${r.p}" stroke="${r.c}" stroke-width="1.3" stroke-dasharray="${dash}" opacity=".85" class="lvl-line"/>`+
+        (Math.abs(r.q-r.p)>1?`<line x1="${lx+tw}" y1="${r.q}" x2="${lx+tw+14}" y2="${r.p}" stroke="${r.c}" stroke-width="1" opacity=".7"/>`:'')+
+        `<rect x="${lx}" y="${r.q-9}" width="${tw}" height="18" rx="4" fill="rgba(7,9,13,.88)" stroke="${r.c}" stroke-width=".8"/>`+
+        `<text x="${lx+6}" y="${r.q+4}" fill="${r.c}" font-size="10.5" font-family="Space Mono" font-weight="700">${lbl}</text>`;
     });
+    return out;
+  };
+  if(spotShort){
+    // only if they fall inside the visible range — never stretch the chart for them
+    levelLines=drawLines([
+      {v:Lv.buyAbove,c:'#00e08a',t:'BUY above',pct:Lv.buyAbove!=null?(Lv.buyAbove-Lv.entry)/Lv.entry*100:null},
+      {v:Lv.exit,c:'#ffc65c',t:'SELL ends',pct:Lv.exitPct}]);
+  }
+  if(showLevels&&Lv){
+    levelLines+=drawLines([
+      {v:Lv.tp2,c:'#00e08a',t:'T2 ~35%',pct:Lv.tp2Pct},
+      {v:Lv.tp1,c:'#00e08a',t:'T1 ~60%',pct:Lv.tp1Pct},
+      {v:Lv.entry,c:'#e6ecf2',t:'ENTRY',pct:0},
+      {v:Lv.exit,c:'#ff3d5e',t:'EXIT',pct:Lv.exitPct},
+      {v:Lv.safety,c:'#b0263f',t:'SAFETY',pct:Lv.safetyPct},
+    ]);
     const yE=y(Lv.entry), yT=y(Lv.tp2!=null?Lv.tp2:Lv.entry), yS=y(Lv.exit!=null?Lv.exit:Lv.safety);
     const clip=v=>Math.max(pad,Math.min(pad+ch,v));
     levelLines=
@@ -3095,9 +3166,9 @@ function attachChartHandlers(){
     const svgX=V.pad+i/(V.P.length-1)*V.cw;
     if(cross){cross.setAttribute('x1',svgX);cross.setAttribute('x2',svgX);cross.setAttribute('y1',V.pad);cross.setAttribute('y2',V.pad+V.ch);cross.style.display='';}
     const o=V.O[i],h=V.Hi[i],l=V.Lo[i],c=V.P[i];
-    const s='$';
+    const s=AryxFX.s(), cv=v=>(+AryxFX.v(+v)).toLocaleString();
     const chg=o?((c-o)/o*100):0;
-    tip.innerHTML=`<b>${V.Tm[i]?V.fmtTime(V.Tm[i]):''}</b>　O ${s}${(+o).toLocaleString()}　H ${s}${(+h).toLocaleString()}　L ${s}${(+l).toLocaleString()}　C ${s}${(+c).toLocaleString()}　<span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span>`;
+    tip.innerHTML=`<b>${V.Tm[i]?V.fmtTime(V.Tm[i]):''}</b>　O ${s}${cv(o)}　H ${s}${cv(h)}　L ${s}${cv(l)}　C ${s}${cv(c)}　<span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span>`;
     tip.style.display='';
   });
   svg.addEventListener('mouseleave',()=>{if(tip)tip.style.display='none';if(cross)cross.style.display='none';});
@@ -3452,7 +3523,7 @@ window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.style.displ
     const glass=document.getElementById('termGlass');
     if(!el)return;
     let price=64820, lastShown=price, haveReal=false;
-    const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+    const fmt=n=>AryxFX.m(n,0,0);
 
     async function fetchReal(){
       // try Binance, then CoinGecko; fail silently (keeps last value)
@@ -3839,8 +3910,8 @@ function aryxBackToLanding(){
   var listEl, scanBtn, statusEl, scanning = false, allMovers = [], lastScan = 0, lastSeen = 0;
   var RESCAN_MS = 5 * 60000;
   function last(a){ return a[a.length-1]; }
-  function fmtUsd(v){ if(v==null||isNaN(v)) return '—'; if(v>=1e9)return '$'+(v/1e9).toFixed(1)+'B'; if(v>=1e6)return '$'+(v/1e6).toFixed(1)+'M'; if(v>=1e3)return '$'+(v/1e3).toFixed(1)+'K'; return '$'+(+v).toFixed(0); }
-  function fmtPrice(v){ v=+v; if(!isFinite(v))return '—'; var d=v>=1?4:v>=0.01?5:8; return '$'+v.toLocaleString('en-US',{maximumFractionDigits:d}); }
+  function fmtUsd(v){ if(v==null||isNaN(v)) return '—'; return AryxFX.compact(+v); }
+  function fmtPrice(v){ v=AryxFX.v(+v); if(!isFinite(v))return '—'; var d=v>=1?4:v>=0.01?5:8; return AryxFX.s()+v.toLocaleString('en-US',{maximumFractionDigits:d}); }
 
   function getJSON(u){ return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
 
@@ -4827,8 +4898,9 @@ function aryxBackToLanding(){
   if(STRATS.indexOf(st.strat)<0) st.strat = 'signal';
   if(!Array.isArray(st.log)) st.log = [];
 
-  function usd(v){ var n=+v||0; return (n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0}); }
-  function px(v){ v=+v; return '$'+v.toLocaleString('en-US',{maximumFractionDigits: v>=100?2 : v>=1?4 : 6}); }
+  function usd(v){ return AryxFX.m(+v||0,0,0); }
+  function px(v){ v=AryxFX.v(+v); return AryxFX.s()+v.toLocaleString('en-US',{maximumFractionDigits: v>=100?2 : v>=1?4 : 6}); }
+  window.addEventListener('aryx:fx', function(){ try{ render(); renderSig(); }catch(e){} });
   function pct(v){ return (v>=0?'+':'')+v.toFixed(1)+'%'; }
   function equity(){ return st.cash + (st.pos ? st.pos.qty*(st.lastPrice||st.pos.entry)*(1-FEE) : 0); }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -5179,9 +5251,9 @@ function aryxBackToLanding(){
     syncControls();
     $('botToggle').addEventListener('click', function(){ st.running?stop():start(); });
     $('botReset').addEventListener('click', function(){
-      var v=prompt('Reset the paper wallet and clear all trades.\nStarting balance in USD:', String(st.start||START));
+      var v=prompt('Reset the paper wallet and clear all trades.\nStarting balance in '+AryxFX.cur()+':', String(Math.round(AryxFX.v(st.start||START))));
       if(v===null) return;
-      var amt=+String(v).replace(/[^0-9.]/g,''); if(!(amt>=100)) amt=START; amt=Math.min(amt,1e9);
+      var amt=+String(v).replace(/[^0-9.]/g,''); amt=amt>0?AryxFX.toUsd(amt):START; if(!(amt>=100)) amt=START; amt=Math.min(amt,1e9);   // kept in USD
       stop(); st.cash=amt; st.start=amt; st.pos=null; st.realized=0; st.trades=0; st.wins=0; st.log=[]; st.lastPrice=0; st.cool=false; st.sig=null;
       save(); render(); setStatus('Wallet reset to '+usd(amt)+'.');
     });
@@ -5863,7 +5935,7 @@ function aryxBackToLanding(){
     renderMetals(); applyRegime();
   }
 
-  function money(v){ return '$'+(+v).toLocaleString('en-US',{ minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  function money(v){ return AryxFX.m(+v,2,2); }
   function chip(label, v){ if(v==null||!isFinite(v)) return ''; return '<em class="'+(v>=0?'ok':'bad')+'">'+label+' '+f2(v,1)+'%</em>'; }
 
   // multi-series chart, indexed to 100 at the start (one shared axis — no dual scales)
@@ -5907,7 +5979,7 @@ function aryxBackToLanding(){
     var m=metalsState, head=$('metalsHead'); if(!m||!head) return;
     function tile(icon,name,s,c,col){
       if(!s) return '<div class="cz-tile"><span>'+icon+' '+name+'</span><div class="macro-empty">unavailable</div></div>';
-      return '<div class="cz-tile mt-tile"><span><i class="mt-sw" style="background:'+col+'"></i>'+icon+' '+name+' · USD / oz</span><strong>'+money(s.latest)+'</strong>'+
+      return '<div class="cz-tile mt-tile"><span><i class="mt-sw" style="background:'+col+'"></i>'+icon+' '+name+' · '+AryxFX.cur()+' / oz</span><strong>'+money(s.latest)+'</strong>'+
         '<div class="cz-counts">'+chip('1m',c.m1)+chip('3m',c.m3)+chip('1y',c.y1)+'</div>'+spark(s.hist.slice(-120))+'<small>'+s.date+(s.source?' · '+s.source:'')+'</small></div>';
     }
     var rt='';
@@ -6104,7 +6176,7 @@ function aryxBackToLanding(){
       if(ylast('JPY=X')!=null) fx.push(gtile('USD / JPY', ylast('JPY=X').toFixed(2), gp(W.jpy1)+' 1m', W.jpy1<=-0.04?'warn':''));
       if(ylast('EURUSD=X')!=null) fx.push(gtile('EUR / USD', ylast('EURUSD=X').toFixed(4), gp(W.eur1)+' 1m', ''));
       if(ylast('CNY=X')!=null) fx.push(gtile('USD / CNY', ylast('CNY=X').toFixed(3), gp(W.cny1)+' 1m', W.cny1>=0.02?'warn':''));
-      if(C.gold1!=null) fx.push(gtile('Gold', '$'+Math.round(ylast('GC=F')).toLocaleString(), gp(C.gold1)+' 1m', C.gold1>=0.06?'warn':''));
+      if(C.gold1!=null) fx.push(gtile('Gold', AryxFX.m(ylast('GC=F'),0,0), gp(C.gold1)+' 1m', C.gold1>=0.06?'warn':''));
       $('wmFx').innerHTML=fx.join('');
     } else $('wmHead').innerHTML='<div class="macro-empty">World market data unavailable right now (needs the /api/feed/stocks function).</div>';
     // energy
@@ -6299,8 +6371,8 @@ function aryxBackToLanding(){
       if(r.sym==='IEF') tradData.bonds=chg;
       if(r.sym==='VIX'){ tradData.vix=lastC; tradData.vixChg=chg; }
       val=(r.sym==='DXY')? lastC.toFixed(2) : (r.sym==='VIX')? lastC.toFixed(1) :
-          (r.fred && r.sym!=='SPY' && r.sym!=='QQQ') ? lastC.toFixed(2) : (r.fred?'':'$')+lastC.toLocaleString('en-US',{maximumFractionDigits:2});
-      if(r.sym==='XAU'||r.sym==='XAG') val='$'+lastC.toLocaleString('en-US',{maximumFractionDigits:2});
+          (r.fred && r.sym!=='SPY' && r.sym!=='QQQ') ? lastC.toFixed(2) : (r.fred?lastC.toLocaleString('en-US',{maximumFractionDigits:2}):AryxFX.m(lastC,0,2));
+      if(r.sym==='XAU'||r.sym==='XAG') val=AryxFX.m(lastC,0,2);
       sub=(chg>=0?'+':'')+chg.toFixed(2)+'%';
       return tile(label, val, sub, (r.sym==='VIX'||r.sym==='DXY') ? chg<=0 : chg>=0, src);
     }).join('');
@@ -6457,7 +6529,7 @@ function aryxBackToLanding(){
       var cb=link && link.cs && link.cs[x[0]];
       return '<div class="stk-row" data-sym="'+x[0]+'" data-name="'+x[1]+'">'+
         '<div class="stk-nm"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>'+
-        '<div class="stk-px">$'+money(s.last)+'<small class="'+(s.d1>=0?'up':'down')+'">'+pc(s.d1,2)+'</small></div>'+
+        '<div class="stk-px">'+AryxFX.s()+money(AryxFX.v(s.last))+'<small class="'+(s.d1>=0?'up':'down')+'">'+pc(s.d1,2)+'</small></div>'+
         '<div class="stk-c"><span>1m</span><b class="'+(s.m1>=0?'up':'down')+'">'+pc(s.m1)+'</b></div>'+
         '<div class="stk-c"><span>RSI</span><b class="'+(s.rsi>=70?'down':s.rsi<=30?'up':'')+'">'+(s.rsi!=null?s.rsi.toFixed(0):'—')+'</b></div>'+
         '<div class="stk-c stk-tr"><span>trend</span><b class="'+tr[1]+'">'+tr[0]+'</b></div>'+
@@ -6552,6 +6624,7 @@ function aryxBackToLanding(){
     el.textContent='updated '+(m<1?'just now':m+'m ago')+(d?' · last close '+d:'');
   }
   function renderAll(){ renderIndices(); renderLink(); renderTable(); stamp(); }
+  window.addEventListener('aryx:fx', function(){ try{ renderTable(); }catch(e){} });
 
   function binanceDaily(sym){
     return fetch('https://api.binance.com/api/v3/klines?symbol='+sym+'&interval=1d&limit=520').then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -6668,7 +6741,7 @@ function aryxBackToLanding(){
     if(mv){
       html('dMoverV', mv.sym+'<small> · '+mv.chain+'</small>');
       html('dMoverC', '<span class="'+(mv.h1>=0?'up':'down')+'">'+(mv.h1>=0?'+':'')+(+mv.h1).toFixed(1)+'% 1h</span>');
-      var fu=function(v){ v=+v||0; return v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(0)+'K':'$'+Math.round(v); };
+      var fu=function(v){ return AryxFX.compact(+v||0); };
       html('dMoverS', 'liq '+fu(mv.liq)+' · vol '+fu(mv.vol)+' · 24h '+((+mv.h24||0)>=0?'+':'')+(+mv.h24||0).toFixed(0)+'%');
       var bar=$('dMoverBar'); if(bar){ bar.style.width=(mv.pct||0)+'%'; bar.style.background=mv.pct>=66?G.ok:mv.pct>=40?G.warn:G.bad; }
       var sv=(mv.safety&&mv.safety.v)||'?', smap={ok:['ok','✓ safe-ish'],caution:['warn','! caution'],danger:['bad','✕ danger']}, sp=smap[sv]||['','? unchecked'];
@@ -6681,18 +6754,18 @@ function aryxBackToLanding(){
     if(bot){
       var eq=(bot.cash||0)+(bot.pos?bot.pos.qty*(bot.lastPrice||bot.pos.entry):0), ret=(eq/10000-1)*100;
       var wr=bot.trades?Math.round((bot.wins||0)/bot.trades*100):0;
-      html('dBotV', '$'+Math.round(eq).toLocaleString());
+      html('dBotV', AryxFX.m(eq,0,0));
       html('dBotR', '<span class="'+(ret>=0?'up':'down')+'">'+(ret>=0?'+':'')+ret.toFixed(1)+'%</span>');
       html('dBotS', (bot.pos?'Long '+(bot.symLabel||''):'Flat')+' · '+(bot.running?'running':'stopped')+' · '+(bot.trades||0)+' trades');
       var bb=$('dBotBar'); if(bb){ bb.style.width=wr+'%'; bb.style.background=wr>=55?G.ok:wr>=40?G.warn:G.bad; }
-      html('dBotP', cnt(bot.running?'ok':'', bot.running?'✓ running':'■ stopped')+cnt('', 'win '+wr+'%')+cnt((bot.realized||0)>=0?'ok':'bad', 'P&L '+((bot.realized||0)>=0?'+$':'-$')+Math.abs(Math.round(bot.realized||0)).toLocaleString()));
+      html('dBotP', cnt(bot.running?'ok':'', bot.running?'✓ running':'■ stopped')+cnt('', 'win '+wr+'%')+cnt((bot.realized||0)>=0?'ok':'bad', 'P&L '+((bot.realized||0)>=0?'+':'')+AryxFX.m(Math.round(bot.realized||0),0,0)));
       strip.push(pill(ret>=0?'ok':'bad','Bot '+(ret>=0?'+':'')+ret.toFixed(1)+'%'));
-    }
+    } else html('dBotV', AryxFX.m(10000,0,0));
 
     // Gold & silver vs crashes (from the macro radar)
     var mtl=window.__aryxMetals;
     if(mtl){
-      if(mtl.gold) strip.push(pill(mtl.g1m==null||mtl.g1m>=0?'ok':'warn','Gold $'+Math.round(mtl.gold).toLocaleString()+(mtl.g1m!=null?' '+(mtl.g1m>=0?'+':'')+mtl.g1m.toFixed(1)+'% 1m':'')));
+      if(mtl.gold) strip.push(pill(mtl.g1m==null||mtl.g1m>=0?'ok':'warn','Gold '+AryxFX.m(mtl.gold,0,0)+(mtl.g1m!=null?' '+(mtl.g1m>=0?'+':'')+mtl.g1m.toFixed(1)+'% 1m':'')));
       if(mtl.ratio!=null) strip.push(pill(mtl.ratio>=100?'bad':mtl.ratio>=85?'warn':'ok','Gold/Silver ratio '+mtl.ratio.toFixed(0)));
       (mtl.flags||[]).forEach(function(f){ if(f.st==='bad') strip.push(pill('bad','🥇 '+f.name)); });
     }

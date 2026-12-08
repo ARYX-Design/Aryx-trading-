@@ -48,6 +48,7 @@ app.html            Trading dashboard (live chart + indicators)
 css/                styles.css (site) · app.css (dashboard)
 js/                 main.js (landing) · auth.js (auth client) · app.js (dashboard)
                     signal-core.js (Signal Core v3 + trade levels, shared by app.html and the server)
+                    fx.js (€/$ display currency: live EUR/USDT rate + header switch)
 api/                Vercel serverless functions
   init.js           One-time DB setup
   alerts.js         Daily signal email alerts: per-user coin list + the once-a-day cron run
@@ -148,6 +149,13 @@ and VWAP on live candles:
   closes, and **targets with the share of past signals that reached them** (60/35/15%). With no trend it
   shows the BUY/SELL trigger closes instead. The Auto-Bot uses the same exits (safety stop + no take-profit
   by default; optional half/all at Target 2 or fixed %), and its backtest applies them.
+  **Spot / Futures switch** on the levels card (Spot is the default): on a SELL, Spot shows no short
+  targets — just the close that turns it BUY and the close that ends the SELL; Futures shows the short
+  trade (targets below, exit and safety stop above). Chart labels are spread so they never overlap.
+- **€ / $ currency switch** — header toggle, remembered per browser. Converts every crypto, gold/silver
+  and bot price at the live EUR/USDT rate (Binance, then Frankfurter as fallback; refreshed every 15 min).
+  Display only: trades, the bot wallet and alert emails stay in USDT. US macro data (Fed liquidity,
+  stablecoin supply, stock-index levels) stays in USD.
 - **🎯 Signal Core v3** (Terminal) — rebuilt from a bar-by-bar replay of the engine on real Binance candles
   (12 major coins; daily 2018–2026, 4h from 2022, 1h from 2023, 15m from 2025). Findings it is built on:
   the previous composite was right 47–49% of the time on every timeframe (below a coin flip); on daily
