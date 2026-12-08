@@ -11,7 +11,6 @@
    (hist is oldest-first, ~3 years thinned to <=160 points by default;
    ?days= and ?points= override the window). FRED data
    updates at most daily, so responses are cached at the edge for an hour. */
-const https = require('https');
 const { json } = require('../util');
 
 var ALLOWED = {
@@ -57,45 +56,23 @@ function isoDaysAgo(days) {
   return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 }
 
-/* GET over HTTP/1.1 with Node's https module. FRED's servers reset the
-   HTTP/2 streams that the built-in fetch opens from Vercel production
-   (ERR_HTTP2_STREAM_ERROR), so FRED is always fetched this way. */
-function getText(url, hops) {
-  hops = hops || 0;
-  return new Promise(function (resolve, reject) {
-    var req = https.get(url, { headers: HEADERS, timeout: 15000 }, function (res) {
-      var code = res.statusCode;
-      if (code >= 300 && code < 400 && res.headers.location && hops < 3) {
-        res.resume();
-        return resolve(getText(new URL(res.headers.location, url).toString(), hops + 1));
-      }
-      var chunks = [];
-      res.on('data', function (c) { chunks.push(c); });
-      res.on('end', function () { resolve({ status: code, text: Buffer.concat(chunks).toString('utf8') }); });
-      res.on('error', reject);
-    });
-    req.on('timeout', function () { req.destroy(new Error('timeout')); });
-    req.on('error', reject);
-  });
-}
-
 // Official API (needs FRED_API_KEY)
 async function fromApi(id, key, start) {
   var url = 'https://api.stlouisfed.org/fred/series/observations' +
     '?series_id=' + id + '&api_key=' + encodeURIComponent(key) +
     '&file_type=json&sort_order=asc&observation_start=' + start;
-  var r = await getText(url);
-  if (r.status !== 200) throw new Error('fred_api_' + r.status);
-  var data = JSON.parse(r.text);
+  var r = await fetch(url, { headers: HEADERS });
+  if (!r.ok) throw new Error('fred_api_' + r.status);
+  var data = await r.json();
   return (data && data.observations || []).map(function (o) { return [o && o.date, o && o.value]; });
 }
 
 // Public CSV download (no key): "observation_date,SERIES\n2024-01-02,1.23\n..."
 async function fromCsv(id, start) {
   var url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id + '&cosd=' + start;
-  var r = await getText(url);
-  if (r.status !== 200) throw new Error('fred_csv_' + r.status);
-  var text = r.text;
+  var r = await fetch(url, { headers: HEADERS });
+  if (!r.ok) throw new Error('fred_csv_' + r.status);
+  var text = await r.text();
   return text.split(/\r?\n/).map(function (line) {
     var c = line.split(',');
     return [String(c[0] || '').trim(), String(c[1] || '').trim()];
@@ -139,7 +116,7 @@ module.exports = async function handler(req, res) {
   await Promise.all(ids.map(function (id) {
     return fetchSeries(id, key, days, maxPoints)
       .then(function (s) { if (s) out[id] = s; })
-      .catch(function (e) { console.error('[aryx] fred', id, e && e.message, (e && e.code) || (e && e.cause ? (e.cause.code || e.cause.message || String(e.cause)) : '')); });
+      .catch(function (e) { console.error('[aryx] fred', id, e && e.message, e && e.cause ? (e.cause.code || e.cause.message || String(e.cause)) : ''); });
   }));
 
   if (Object.keys(out).length) res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=7200');
