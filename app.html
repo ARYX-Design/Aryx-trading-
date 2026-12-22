@@ -297,6 +297,7 @@
   .scard-w{overflow-x:auto} .scard table{width:100%;border-collapse:collapse;font-size:12px;min-width:440px}
   .scard th,.scard td{text-align:right;padding:6px 8px;border-top:1px solid var(--grid);font-variant-numeric:tabular-nums}
   .scard th{font-size:11px;font-weight:600;color:var(--dim);border-top:0} .scard th:first-child,.scard td:first-child{text-align:left} .scard th:last-child,.scard td:last-child{text-align:left}
+  @media(max-width:560px){.scard table{min-width:0;font-size:11.5px} .scard th,.scard td{padding:6px 5px} .scard th:nth-child(3),.scard td:nth-child(3){display:none}}   /* phone: drop Chance so Result stays visible */
   .log-ind{font-weight:700;min-width:70px}
   .log-txt{color:var(--dim);flex:1}
 
