@@ -179,13 +179,17 @@
   .gauge-bar{height:8px;background:var(--panel2);border-radius:4px;margin-top:10px;overflow:hidden;display:flex}
   .gauge-bar i{height:100%;display:block}
 
-  .lead-banner{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:24px;flex-wrap:wrap}
-  .lead-banner.buy{border-color:rgba(0,224,138,.4)}
-  .lead-banner.sell{border-color:rgba(255,61,94,.4)}
-  .lead-banner.neutral{border-color:rgba(240,180,41,.35)}
-  .lead-sub{font-size:11px;color:var(--dim);margin-top:6px;max-width:620px;line-height:1.5}
-  .lead-sig{font-family:'Syne';font-weight:800;font-size:30px;letter-spacing:-.5px}
-  .lead-sig.buy{color:var(--buy)}.lead-sig.sell{color:var(--sell)}.lead-sig.neutral{color:var(--neutral)}
+  .s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 14px}
+  .s3-c{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px 16px;display:flex;flex-direction:column;gap:9px;min-width:0}
+  .s3-c.buy{border-color:rgba(0,224,138,.45)} .s3-c.sell{border-color:rgba(255,61,94,.45)}
+  .s3-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;font-weight:700} .s3-h span{font-size:11.5px;font-weight:400;color:var(--dim)}
+  .s3-v{font-family:'Syne';font-weight:800;font-size:23px;line-height:1.1;letter-spacing:-.3px;color:var(--dim)} .s3-v.buy{color:var(--buy)} .s3-v.sell{color:var(--sell)}
+  .s3-t{font-size:13px;line-height:1.5}
+  .s3-k{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.45;display:grid;gap:4px} .s3-k li{display:grid;grid-template-columns:16px 1fr;color:var(--dim)} .s3-k li.y{color:var(--text)} .s3-k li i{font-style:normal} .s3-k li.y i{color:var(--buy)}
+  .s3-p{display:grid;gap:5px;font-size:12px} .s3-p div{display:flex;justify-content:space-between;gap:10px;align-items:baseline} .s3-p span{color:var(--dim)} .s3-p b{font-variant-numeric:tabular-nums;white-space:nowrap} .s3-p em{font-style:normal;font-weight:400;color:var(--dim)}
+  .s3-r{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--dim)} .s3-r b{color:var(--text)}
+  .s3-l{white-space:nowrap} .s3-l i{font-style:normal;font-weight:700} .s3-l .ok{color:var(--buy)} .s3-l .no{color:var(--sell)}
+  @media(max-width:900px){.s3{grid-template-columns:1fr}}
 
   .levels-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:24px}
   .levels-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -1380,9 +1384,9 @@
   <div class="footer-brand">aryx_trading</div>
 </div>
 
-<script src="js/signal-core.js?v=2"></script>
+<script src="js/signal-core.js?v=3"></script>
 <script src="js/mover-core.js?v=1"></script>
-<script src="js/indicator-record.js?v=1"></script>
+<script src="js/indicator-record.js?v=2"></script>
 <script>
 // ============================================================
 //  LICENSE GATE  (Ed25519-signed keys, verified locally)
@@ -1763,7 +1767,7 @@ const BINANCE_TF={'15m':'15m','1h':'1h','4h':'4h','day':'1d','week':'1w','month'
 async function fetchBinance(tf){
   const interval=BINANCE_TF[tf];
   const sym=(current.binance||(current.symbol+'USDT'));
-  const q=`/api/v3/klines?symbol=${sym}&interval=${interval}&limit=500`;
+  const q=`/api/v3/klines?symbol=${sym}&interval=${interval}&limit=${tf==='15m'||tf==='1h'||tf==='4h'?1000:500}`;   // more intraday history, so past Entry signals can be counted
   let r=await fetch('https://api.binance.com'+q).catch(()=>null);
   if(!r||!r.ok)r=await fetch('https://data-api.binance.vision'+q);     // public market-data mirror
   if(!r.ok)throw new Error('binance-miss');
@@ -2183,21 +2187,23 @@ function analyze(d){
   const contrib=core.votes.map((v,k)=>({k:CORE_VOTES[k],pts:v,why:v>0?'bullish':v<0?'bearish':'neutral'}));
   const regimeMult=1;
 
-  // ===== PAST SIGNALS — where this signal itself said BUY or SELL (closed candles). Intraday, a new dip counts again after 5 candles. =====
-  const history=[];
-  {let pc=null,pd=0,lb=-99;
-  core.calls.forEach((c,i)=>{
-    if(!c)return;
-    if(c.call==='buy'){if(pc!=='buy'&&(!core.intraday||i-lb>5))history.push({i,verdict:'buy',price:prices[i]});lb=i;}
-    else if(c.call==='sell'&&pd>=0)history.push({i,verdict:'sell',price:prices[i]});
-    pc=c.call;if(c.call==='sell'){pd=-1;lb=-99;}else if(c.dir>=0)pd=0;
-  });}
-
+  // ===== THE THREE SIGNALS + where each one fired on this chart =====
+  let s3=null;const marks=[];
+  if(d.full){
+    const tf0=d.tfKey||'day',slow=tf0==='week'||tf0==='month',day=dayRaw||(tf0==='day'?d:null);
+    s3=threeSignals(d,core,slow?null:day,d.btc||null);
+    if(d.times){
+      const at=ms=>{if(ms<=d.times[0])return -1;let i=d.times.length-1;while(i>0&&d.times[i]>=ms)i--;return i;};      // the candle that closed when the signal was read
+      s3.trend.runs.forEach(x=>{if(x.side&&!x.cut)marks.push({i:at(x.time),k:'trend',side:x.side});});
+      if(s3.early)s3.early.past.forEach(x=>marks.push({i:at(x.at),k:'early',side:x.side}));
+      if(s3.entry)s3.entry.past.forEach(x=>marks.push({i:x.i,k:'entry',side:1}));
+    }
+  }
 
   return{r,e12,e21,e26,e50,b,rsiV,price,rsiSig,emaSig,bollSig,volSig,volRatio,
     avgVol,curVol,volFrac,volClosed:vi!==last,rsiLab,bollLab,stochLab,srsiLab,pivDay,verdict,score,conf:conf2,signals,contrib,regimeMult,
     rocArr,rocV,rocSig,ts,vel,acc,tsSig,mac,hist,macdSig,st,stK,stD,stochSig,
-    leadScore,leadVerdict,levels,divs,history,core,htf:core.mode==='daily'?{tf:'day',dir:core.dir}:null,
+    leadScore,leadVerdict,levels,divs,marks,s3,core,htf:core.mode==='daily'?{tf:'day',dir:core.dir}:null,
     adxV,plusDI,minusDI,adxSig,adxSeries:adxR.series,
     obvArr,obvSig,
     str,stDir,stLine,superSig,mfiV,mfiArr,mfiSig,regime,
@@ -2272,32 +2278,20 @@ function render(d,tf){
   document.getElementById('logo').textContent=current.symbol.slice(0,1);
 
   const tfName={'15m':'15m chart','1h':'1h chart','4h':'4h chart',day:'Daily',week:'Weekly',month:'Monthly'}[tf];
-  const vClass=a.verdict;
-  const vText={buy:'BUY',sell:'SELL',neutral:'HOLD'}[a.verdict];
-  try{ window.__aryxSignal={ verdict:a.verdict, text:vText, score:a.score, conf:a.conf, sym:current&&current.symbol, price:a.price }; }catch(e){}
+  const vText=headWord(a), vClass={BUY:'buy',SELL:'sell'}[vText]||'neutral';
+  try{ window.__aryxSignal={ verdict:vClass, text:vText, score:a.score, conf:a.conf, sym:current&&current.symbol, price:a.price }; }catch(e){}
   const htfBadge=a.htf?`<span class="htf-badge ${a.htf.dir===1?'up':a.htf.dir===-1?'down':''}" title="Trend of the daily candles — on intraday charts the direction comes from here">DAY ${a.htf.dir===1?'▲ up':a.htf.dir===-1?'▼ down':'◆ mixed'}</span>`:'';
 
   // gauge color split
   const buyPct=Math.max(0,Math.min(100,50+a.core.net/7*50));   // same seven votes as the number above it
   const sellPct=100-buyPct;
-  const tmg=a.core.timing;
-  const leadText={pullback:a.core.dir>0?'DIP':'BOUNCE',extended:'STRETCHED',neutral:'MID-RANGE',oversold:'OVERSOLD',overbought:'OVERBOUGHT',none:'—'}[tmg];
-  const on=a.market==='crypto'?'':' on crypto';
-  const leadSub={pullback:a.core.intraday?`The chart is stretched <b>against</b> the daily ${a.core.dir>0?'uptrend':'downtrend'}. This was the only entry timing that beat chance${on} (right 53–55% of the time).`:`Stretched against the ${a.core.dir>0?'uptrend':'downtrend'}. Rare on this timeframe, so there is no reliable record for it.`,
-    extended:a.core.intraday?`The chart is stretched <b>in the trend's direction</b>. Entries here were right only 45–49% of the time${on}.`:`Stretched in the trend's direction. Strong trends often stay stretched, so this is not a reversal call.`,
-    neutral:a.core.intraday?`Not stretched either way. Entries here were a coin flip${on} (49–50% right).`:`Not stretched either way.`,
-    oversold:`Oversold, but there is no clear trend to lean on.`,
-    overbought:`Overbought, but there is no clear trend to lean on.`,
-    none:`No clear trend and no stretch, so nothing to time.`}[tmg];
-
   let html=`
   <div class="verdict ${vClass}">
     <div class="v-row">
       <div>
-        <div class="v-label">${tfName} · Trend Signal</div>
+        <div class="v-label">${tfName} · What to do now</div>
         <div class="v-signal ${vClass}">${vText}${htfBadge}</div>
         <div class="v-act">${verdictAction(a)}</div>
-        <div class="v-meta">${verdictMeta(a)}</div>
       </div>
       <div class="gauge">
         <div class="gauge-num ${vClass}">${a.conf}%</div>
@@ -2308,18 +2302,12 @@ function render(d,tf){
         </div>
       </div>
     </div>
+    ${signalCards(a)}
+    <div class="v-meta">${verdictMeta(a)}</div>
     <button class="formula-toggle" onclick="toggleWhy(this)">${whyOpen?'▾ hide reasoning':'▸ why this signal?'}</button>
     <div class="formula${whyOpen?' open':''}">
-      ${renderWhy(a,vClass,vText)}
+      ${renderWhy(a,a.verdict,callWord(a.verdict,a.core.dir))}
     </div>
-  </div>
-
-  <div class="lead-banner ${a.leadVerdict}">
-    <div>
-      <div class="v-label">⏱ Entry timing · RSI + Stochastic + Bollinger position</div>
-      <div class="lead-sub">${leadSub}</div>
-    </div>
-    <div class="lead-sig ${a.leadVerdict}">${leadText}</div>
   </div>
 
   ${(current.mode==='cex'&&!current.yahoo)?`<div class="bot-follow"><button class="ctool on" onclick="window.aryxBotFollow&&aryxBotFollow(current.binance||(current.symbol+'USDT'),current.symbol,activeTf)">🤖 Auto-trade this signal</button><span>Paper wallet in the Auto-Bot tab trades this coin's daily trend${({'15m':' on 15m candles','1h':' on 1h candles','4h':' on 4h candles'})[activeTf]||''} automatically — no real funds.</span></div>`:''}
@@ -2424,7 +2412,7 @@ function renderTrack(a){
       ${c.intraday?`<div class="lab-m"><span>Dips and bounces</span><b class="${t.pull.acc>0.52?'up':t.pull.acc<0.48?'down':''}">${pct(t.pull.acc)}</b><small>right · ${t.pull.n} calls</small></div>`:`<div class="lab-m"><span>Price rose anyway</span><b>${pct(t.baseUp)}</b><small>of all ${t.h}-candle windows on this chart</small></div>`}
     </div>`;
   return `<div class="lab-card">
-    <div class="lab-top"><div><div class="lab-h">🎯 How this signal is built — and how it has done on this chart</div>
+    <div class="lab-top"><div><div class="lab-h">🎯 How the Trend signal is built — and how the calls did on this chart</div>
       <div class="lab-sub">Direction comes from a consensus of seven trend votes read from ${src}: <b>${c.net>0?'+':''}${c.net} of 7</b> (needs ±4 for a call).</div></div></div>
     <div class="core-votes">${chips}</div>
     ${tr}
@@ -2456,29 +2444,107 @@ function rec(a,key){
   const g=REC_TAG[r[4]];
   return `<div class="rec" title="${r[0].toLocaleString()} past readings · ${IND_RECORD.span[a.tf]} · next 5 candles, before fees"><b class="${g[0]}">${REC_REV[key]?'As a reversal signal':'Traded alone'}: ${g[1][0].toLowerCase()+g[1].slice(1)}</b><span>right ${r[1].toFixed(0)}% · chance ${r[2].toFixed(0)}% · avg ${pc2(r[3])}</span></div>`;
 }
-// What to do, in one sentence
+// The big word. HOLD = keep what you own in an uptrend; WAIT = nothing to do (no trend, or a downtrend that has already dropped hard)
+function headWord(a){
+  const c=a.core,E=a.s3&&a.s3.early&&a.s3.early.active,L=a.levels||{};
+  if(E&&E.side===-c.dir)return c.dir>0?'HOLD':'WAIT';                 // the early signal points the other way
+  if(c.dir>0&&a.verdict==='buy'&&L.exitNow&&L.dir==='long')return 'HOLD';   // price is already past the trend's exit line
+  return callWord(a.verdict,c.dir);
+}
+function callWord(v,dir){return v==='buy'?'BUY':v==='sell'?'SELL':dir>0?'HOLD':'WAIT';}
+// What to do, in one or two sentences, from all three signals together
 function verdictAction(a){
-  const c=a.core,X=c.timing==='extended';
-  if(!c.dir)return 'No clear trend. Don\'t buy; if you still hold from an earlier BUY, this is where the signal exits.';
-  if(a.market==='stock'&&!c.intraday&&c.dir<0)return 'Downtrend. On stocks this SELL has been a poor call: prices rose on average afterwards.';
-  if(!c.intraday)return c.dir>0?'Uptrend. Buy or keep holding until a close below the EXIT line.':'Downtrend. Stay in cash, or sell if you still hold.';
-  const w=c.mode==='daily'?'Daily uptrend':'Uptrend',q=c.mode==='daily'?'Daily downtrend':'Downtrend';
-  if(c.dir>0)return a.verdict==='buy'?`${w}, and this chart has dipped. This is the entry to look for.`:X?`${w}, but price has already run up here. Keep holding; wait for a dip to buy.`:`${w}. Keep holding if you own it; to buy, wait for a dip on this chart.`;
-  return X?`${q}, so not a buy. Price has already dropped hard here, and selling at this point was right only 45–47% of the time${a.market==='crypto'?'':' on crypto'}.`:`${q}. Stay in cash, or sell if you still hold.`;
+  const c=a.core,L=a.levels||{},S=a.s3||{},E=S.early&&S.early.active,N=S.entry,px=v=>`<b>${num(v)}</b>`,conf=nearPx(L.buyAbove,a.price)?` (a ${L.where} above ${px(L.buyAbove)})`:'';
+  if(!c.dir){
+    if(E&&E.side>0)return `No confirmed trend yet, but it may be turning up. Careful buyers wait for the Trend signal${conf}. Buying now is an early bet: get out on a daily close below ${px(S.early.line)}.`;
+    if(E)return 'No trend, and an early sell warning is on. Stay out.';
+    return 'No clear trend, so don\'t buy. If you still hold from an earlier BUY, this is where the signal exits.';
+  }
+  if(c.dir<0){
+    if(a.market==='stock'&&!c.intraday)return 'Downtrend. On stocks this SELL has been a poor call: prices rose on average afterwards.';
+    if(E&&E.side>0)return `Still a downtrend, but the first signs of a turn are in. Most buyers should wait for the Trend signal${conf}. An early bet ends on a daily close below ${px(S.early.line)}.`;
+    return a.verdict==='sell'?`Downtrend. Stay in cash, or sell if you still hold.`:'Downtrend, so not a buy. Price has already dropped hard here, which was a poor moment to sell.';
+  }
+  const out=L.exit!=null?` Sell on a ${L.where} below ${px(L.exit)}.`:'';
+  if(L.exitNow&&L.dir==='long')return `Uptrend, but price is already below the exit line at ${px(L.exit)}. If the day closes there, the uptrend is over${N&&N.on[c.closed]?'. The Entry signal is on, but this is a risky moment to buy: safer to wait for the daily close':' and it is time to sell'}.`;
+  if(E&&E.side<0)return `Uptrend, but an early sell warning is on. Don't buy more now.${out}`;
+  if(N&&N.on[c.closed])return `Uptrend, and price has dipped enough: the Entry signal is on. This is the moment to buy.${out}`;
+  if(!c.intraday)return c.mode==='chart'&&a.tf==='day'?`Uptrend. Buy or keep holding; a dip that turns the Entry signal on is the better moment.${out}`:`Uptrend. Buy or keep holding.${out}`;
+  return `Uptrend. If you own it, keep it. To buy, wait for the Entry signal${N&&N.level!=null&&N.level<a.price?`: a dip to about ${px(N.level)}`:''}.${out}`;
 }
 function verdictMeta(a){
   const c=a.core,t=ms=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),out=[];
-  const R=typeof IND_RECORD!=='undefined'&&IND_RECORD.calls[a.tf],k=a.verdict==='buy'||a.verdict==='sell'?a.verdict:null;
+  const k=a.verdict==='buy'||a.verdict==='sell'?a.verdict:null;
   if(a.market==='stock'&&typeof IND_RECORD!=='undefined'){const S=IND_RECORD.stock,r=k&&a.tf==='day'?S[k]:null;
-    out.push(`<b>This signal was built for crypto and has no edge on stocks.</b> ${r?`${k.toUpperCase()} calls were right ${r.right.toFixed(0)}% of the time over the next 5 days; stocks rose after ${S.any.toFixed(0)}% of all days anyway. `:''}Following it made ${S.sig}% a year against ${S.hold}% for just holding, with a smaller worst drop (${S.sigDD}% vs ${S.holdDD}%). ${S.n} US stocks and ETFs, ${S.span}.`);}
-  else if(a.market!=='crypto')out.push('This signal was measured on crypto, not on this market.');
-  else if(R&&k&&c.mode!=='chart-fallback'){const r=R[k];
-    out.push(`<b>${k.toUpperCase()} calls on ${a.tf==='day'?'daily':a.tf} charts:</b> right ${r.right.toFixed(0)}% of the time over the next 5 candles, average ${pc2(r.avg)} (${IND_RECORD.span[a.tf]})`+
-      (a.tf==='day'?(k==='buy'?'. A few big winners pay for many small losers.':'.'):r.avg<0.2?'. Smaller than typical fees (about 0.2%), so use it for timing, not as a trade by itself.':'.'));}
-  const P=c.preview,vt={buy:'BUY',sell:'SELL',neutral:'HOLD'};
-  if(P&&P.changes)out.push(`⏳ If the open ${c.mode==='daily'&&c.intraday?'candles':'candle'} closed at this price, the call would be <b>${vt[P.call]}</b> (${P.net>0?'+':''}${P.net} of 7). Not final: 16–27% of new daily calls seen before the close were gone by the close.`);
+    out.push(`<b>The Trend signal was built for crypto and has no edge on stocks.</b> ${r?`${k.toUpperCase()} calls were right ${r.right.toFixed(0)}% of the time over the next 5 days; stocks rose after ${S.any.toFixed(0)}% of all days anyway. `:''}Following it made ${S.sig}% a year against ${S.hold}% for just holding, with a smaller worst drop (${S.sigDD}% vs ${S.holdDD}%). ${S.n} US stocks and ETFs, ${S.span}.`);}
+  else if(a.market!=='crypto')out.push('These signals were measured on major crypto coins, not on this market.');
+  else if(current&&current.mode==='dex')out.push('<b>Small token:</b> the numbers on these cards were measured on coins listed on Binance. Small tokens are riskier and were not tested.');
+  const P=c.preview;
+  if(P&&P.changes)out.push(`⏳ If the open ${c.mode==='daily'&&c.intraday?'candles':'candle'} closed at this price, the call would be <b>${callWord(P.call,P.dir)}</b> (${P.net>0?'+':''}${P.net} of 7). Not final: 16–27% of new daily calls seen before the close were gone by the close.`);
   out.push(`Trend ${c.net>0?'+':''}${c.net} of 7${c.closedAt?' · read at the close of '+t(c.closedAt):''}${a.nextAt?' · next read '+t(a.nextAt):''}`);
   return out.join('<br>');
+}
+// One close can only flip the trend from nearby; further away it also needs more candles
+function nearPx(v,price){return v!=null&&Math.abs(v/price-1)<=0.15;}
+// ---------- the three signal cards ----------
+function signalCards(a){
+  const S=a.s3;if(!S||typeof IND_RECORD==='undefined')return '';
+  const c=a.core,L=a.levels||{},R=IND_RECORD.three,T=S.trend,E=S.early,N=S.entry,sym=(current&&current.symbol)||'this coin';
+  const crypto=a.market==='crypto',stock=a.market==='stock',slow=a.tf==='week'||a.tf==='month',isBtc=sym==='BTC';
+  const day=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric'}),pc=v=>Math.abs(v)<5e-4?'0.0%':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+  const ago=ms=>{const h=Math.max(0,Math.round((Date.now()-ms)/36e5));return h<1?'just now':h<48?h+'h ago':Math.round(h/24)+' days ago';};
+  const line=(lab,v)=>v==null?'':`<div><span>${lab}</span><b>${num(v)} <em>${pc(v/a.price-1)}</em></b></div>`;
+  const flip=(lab,v)=>nearPx(v,a.price)?line(lab,v):`<div><span>${lab.split(':')[0]}</span><b><em>needs more candles</em></b></div>`;
+  const last=(lab,arr)=>arr.length?`<div class="s3-l">${lab} on ${sym}: ${arr.slice(-6).map(x=>x?'<i class="ok">✓</i>':'<i class="no">✗</i>').join(' ')}</div>`:'';
+  const chk=(ok,txt)=>`<li class="${ok?'y':''}"><i>${ok?'✓':'○'}</i><span>${txt}</span></li>`;
+  const box=(cls,name,q,word,text,mid,rec)=>`<div class="s3-c ${cls}"><div class="s3-h">${name}<span>${q}</span></div><div class="s3-v ${cls}">${word}</div><div class="s3-t">${text}</div>${mid||''}<div class="s3-r">${rec}</div></div>`;
+  const prices=x=>x?`<div class="s3-p">${x}</div>`:'',where=c.mode==='daily'?'daily close':L.where||'close';
+
+  // 1 · TREND
+  const now=T.now,since=now?(now.cut?`since before ${day(now.time)}`:`since ${day(now.time)} at ${num(now.price)}`):'',sd=c.dir<0?-1:1,tr=R.trend[sd>0?'buy':'sell'];
+  const mv=now&&c.dir?a.price/now.price-1:0, runs=T.runs.filter(x=>x.side===sd&&!x.cut&&x.j!=null).map(x=>x.ret*sd>0);
+  const tText=c.dir>0?`Up ${since}. Price is ${pc(mv)} from there. ${L.exitNow?'It is now below the exit line, so the next daily close decides.':'If you own it, hold.'}`:c.dir<0?`Down ${since}. Price is ${pc(mv)} from there. Stay out.`:'The trend votes don\'t agree, so there is no side to take.';
+  const tRec=slow?'Measured on daily candles only.':stock?`Following it made ${IND_RECORD.stock.sig}% a year on stocks. Holding made ${IND_RECORD.stock.hold}%.`
+    :`${sd>0?`<b>${tr.win} of 100</b> BUY trades won (${tr.per[2]} in 2025–26). Wins averaged +${tr.avgWin}%, losses ${String(tr.avgLoss).replace('-','−')}%.`:`<b>${tr.win} of 100</b> SELL calls ended at a lower price (${tr.per[2]} in 2025–26). Use it to stay out, not to bet on a fall.`}`;
+  const t1=box(c.dir>0?'buy':c.dir<0?'sell':'','Trend signal','Which way?',c.dir>0?'▲ UP':c.dir<0?'▼ DOWN':'NO TREND',tText,
+    prices(c.dir>0?(L.exit!=null?line(`Ends: ${where} below`,L.exit):flip('Ends:',null)):c.dir<0?flip(`Ends: ${where} above`,L.exit)+flip(`Turns up: ${where} above`,L.buyAbove):flip(`Turns up: ${where} above`,L.buyAbove)+flip(`Turns down: ${where} below`,L.sellBelow)),
+    tRec+last(sd>0?'Last BUY trades':'Last SELL calls',runs));
+
+  // 2 · EARLY
+  let t2;
+  if(slow||!E)t2=box('','Early signal','Is it turning?','—',slow?'This signal is read on daily candles. Open the Daily, 4h or 1h chart.':'Not enough daily history for this asset yet.','','Watches for a turn before the Trend signal confirms it.');
+  else{
+    const A=E.active,s=A?A.side:c.dir>0?-1:1,r=R.early[s>0?'buy':'sell'],q=s>0?E.up:E.down,up=s>0;
+    const done=E.past.filter(x=>x.side===s&&x.res!=='open').map(x=>x.res==='conf');
+    const led=c.dir&&now&&!now.cut?E.past.find(x=>x.res==='conf'&&x.side===c.dir&&x.j===now.i):null, days=led?Math.round((led.jTime-led.time)/864e5):0;
+    const text=A?`${up?'It may be turning up':'It may be turning down'}. Fired ${day(A.at)} at ${num(A.price)}; price is ${pc(a.price/A.price-1)} from there. Not confirmed yet.`
+      :q.all?`The fast readings point ${up?'up':'down'}, but this is not a fresh turn, so there is no signal.`
+      :`No ${up?'upturn':'downturn'} in sight.${led?` The current ${c.dir>0?'uptrend':'downtrend'} was flagged ${days} day${days===1?'':'s'} before the Trend signal.`:''} It fires when ${q.btc==null?'both':'all three'} are true:`;
+    const list=A||q.all?'':`<ul class="s3-k">${chk(q.flip,`Fast trend line has flipped ${up?'up':'down'}`)}${chk(q.k>=EARLY_NEED,`${q.k} of 8 fast readings point ${up?'up':'down'} (needs ${EARLY_NEED})`)}${q.btc==null?'':chk(q.btc,isBtc?`Its own trend score is ${up?'above':'below'} zero`:`Bitcoin's trend score is ${up?'above':'below'} zero`)}</ul>`;
+    const pl=A?line(`Fails: daily close ${up?'below':'above'}`,E.line)+(up?flip(`Confirmed: ${where} above`,L.buyAbove):''):!q.flip?line(`Fast line: daily close ${up?'above':'below'}`,E.line):'';
+    const st=R.early.stock[up?'buy':'sell'],n1=stock?st[0]:r.conf,n0=stock?st[1]:r.rnd;
+    const rec=`<b>${n1} of 100</b> became ${up?'an uptrend':'a downtrend'} within 20 days${stock?'':` (${r.per[2]} in 2025–26)`}. On any other day: ${n0}.${stock?'':up?` It came about ${r.days} days sooner and ${r.lead}% cheaper. The rest lost ${Math.abs(r.fail)}% on average.`:' A warning only: on average price was flat afterwards.'}${E.btc==null&&crypto?' Bitcoin\'s trend could not be loaded, so expect a little less.':''}`;
+    t2=box(A?(up?'buy':'sell'):'','Early signal','Is it turning?',A?(up?'▲ EARLY BUY':'▼ EARLY SELL'):'WAIT',text,list+prices(pl),rec+last(`Last early ${up?'BUYs':'SELLs'}`,done));
+  }
+
+  // 3 · ENTRY
+  let t3;
+  if(slow||!N)t3=box('','Entry signal','Buy now?','—',slow?'This signal is read on the Daily, 4h and 1h charts. Open one of those.':'Needs daily and chart history that could not be loaded for this asset.','','Finds the dip to buy inside an uptrend.');
+  else{
+    const on=N.on[c.closed],A=N.active,r=R.entry[N.rule],h=N.rule==='day'?'3 days':'24 hours',up=c.dir>0,done=N.past.filter(x=>x.ret!=null).map(x=>x.ret>0),bOff=N.btc!=null&&N.btc<=0;
+    const deep=N.level!=null&&a.price<=N.level;
+    const text=!up?`Off. It only buys dips in an uptrend, and ${c.dir<0?'the trend is down':'there is no trend'}.`
+      :on?`Price has dipped enough in an uptrend${A?`. Signal at ${num(A.price)}, ${ago(A.time)}`:''}. ${L.exitNow?'Risky: price is also below the trend\'s exit line.'+(N.rule==='day'?'':' Bought like this and held, it made about 0% on average.'):'This is the moment to buy.'}`
+      :bOff?`Off for now: Bitcoin's trend score is below zero, and dips bought then did worse.`
+      :A?`Fired ${ago(A.time)} at ${num(A.price)}; price is ${pc(a.price/A.price-1)} from there. The next one needs a new dip.`
+      :N.rule==='day'?'Waiting for a sharp drop of a day or two inside the uptrend.'
+      :deep?'Deep enough. Still waiting for RSI, Stochastic and Bollinger to show it is oversold.':'Uptrend is on. Waiting for a deep enough dip, so don\'t chase the price here.';
+    const lv=up&&!on&&!bOff?line(N.rule==='day'?'On at a daily close below':'Needs a dip to about',N.level):on?line(`Get out: ${where} below`,L.exit):'';
+    const rec=!crypto&&!(stock&&N.rule==='day')?'Not measured on this market.':stock?`<b>${R.entry.stock.right} of 100</b> were higher ${h} later. Any other day in an uptrend: ${R.entry.stock.any}. A small edge.`
+      :`<b>${r.right} of 100</b> were higher ${h} later (${r.per[2]} in 2025–26), ${pc(r.avg/100)} on average. Any other time in an uptrend: ${r.any}.${N.rule==='4h'?' About 3 in 10 longer uptrends never give one.':a.tf==='15m'?' Read from 1h candles: on 15m candles it did not work.':''}`;
+    t3=box(up&&on&&!L.exitNow?'buy':'','Entry signal','Buy now?',up&&on?(L.exitNow?'▲ BUY, RISKY':'▲ BUY NOW'):up?'WAIT':'OFF',text,prices(lv),rec+last('Last entries',done));
+  }
+  return `<div class="s3">${t1}${t2}${t3}</div>`;
 }
 function card(name,val,sig,desc,v,min,max,loZ,hiZ,lab,recHtml){
   const pct=Math.max(0,Math.min(100,(v-min)/(max-min)*100));
@@ -2549,24 +2615,24 @@ function renderWhy(a,vClass,vText){
     </div>`;
   }).join('');
   const src=c.mode==='daily'?'daily candles':c.mode==='chart-fallback'?'this chart (no daily history)':'this chart';
-  const tm={pullback:c.dir>0?'dip in an uptrend':'bounce in a downtrend',extended:'already stretched in the trend\'s direction',neutral:c.intraday&&c.dir>0?'mid-range (wait for a dip)':'mid-range',oversold:'oversold, no trend',overbought:'overbought, no trend',none:'—'}[c.timing];
+  const tm={pullback:c.dir>0?'dip in an uptrend':'bounce in a downtrend',extended:'already stretched in the trend\'s direction',neutral:'mid-range',oversold:'oversold, no trend',overbought:'overbought, no trend',none:'—'}[c.timing];
   return `
     <div class="why-head">Seven trend-following votes, each <b class="buy">+1</b>, 0 or <b class="sell">−1</b>, read from <b>${src}</b>. Read on closed candles only. RSI, Stochastic and Bollinger are used for entry timing, not direction.</div>
     <div class="why-list">${rows}</div>
     <div class="why-math">
       <div class="why-mrow"><span>Net trend votes</span><b>${c.net>0?'+':''}${c.net} of 7</b></div>
-      <div class="why-mrow"><span>Needed for a call</span><b>${c.intraday?'≥ +4 and a dip: BUY · ≤ −4: SELL · else HOLD':'≥ +4 BUY · ≤ −4 SELL · else HOLD'}</b></div>
-      <div class="why-mrow"><span>Entry timing on this chart</span><b>${tm}</b></div>
-      <div class="why-mrow total"><span>→ Result</span><b class="${vClass}">${vText}</b></div>
+      <div class="why-mrow"><span>Needed for a call</span><b>${c.intraday?'≥ +4 and the Entry signal: BUY · ≤ −4: SELL · else HOLD or WAIT':'≥ +4 BUY · ≤ −4 SELL · else WAIT'}</b></div>
+      <div class="why-mrow"><span>Where price sits on this chart</span><b>${tm}</b></div>
+      <div class="why-mrow total"><span>→ ${c.intraday?'Trend and Entry':'Trend'} result</span><b class="${vClass}">${vText}</b></div>
     </div>
     <div class="why-plain">${whyPlain(a,vText)}</div>`;
 }
 function whyPlain(a,vText){
   const c=a.core,where=c.mode==='daily'?'daily':'chart';
-  if(!c.dir)return `<b>Plain English:</b> only ${Math.abs(c.net)} net of the 7 ${where} trend votes agree, short of the 4 needed — there is no clear trend, so the call is HOLD.`;
+  if(!c.dir)return `<b>Plain English:</b> only ${Math.abs(c.net)} net of the 7 ${where} trend votes agree, short of the 4 needed — there is no clear trend, so the call is WAIT.`;
   const side=c.dir>0?'an uptrend':'a downtrend';
-  if(a.verdict==='neutral')return `<b>Plain English:</b> the ${where} trend is ${c.dir>0?'up':'down'} (${c.net>0?'+':''}${c.net} of 7), ${c.timing==='extended'?'but this chart is already stretched in that direction. Entries like this were wrong more often than right':'but this chart is mid-range, where buying was a coin flip'}, so the call is HOLD${c.dir>0?' until price dips':''}.`;
-  return `<b>Plain English:</b> the call is <b class="${a.verdict}">${vText}</b> because ${Math.abs(c.net)} net of the 7 ${where} trend votes point ${c.dir>0?'up':'down'} — ${side}.${c.intraday&&c.timing==='pullback'?` This chart is also stretched against that trend (a ${c.dir>0?'dip':'bounce'}), the one entry timing that beat chance.`:''} Expect it to be wrong on many individual candles; the edge is in staying with the trend.`;
+  if(a.verdict==='neutral')return `<b>Plain English:</b> the ${where} trend is ${c.dir>0?'up':'down'} (${c.net>0?'+':''}${c.net} of 7), ${c.dir<0?'but price has already dropped hard on this chart, which was a poor moment to sell, so the call is WAIT':'but the Entry signal is not on. Buying at any other moment of an uptrend was a coin flip, so the call is HOLD until price dips'}.`;
+  return `<b>Plain English:</b> the call is <b class="${a.verdict}">${vText}</b> because ${Math.abs(c.net)} net of the 7 ${where} trend votes point ${c.dir>0?'up':'down'} — ${side}.${c.intraday&&a.verdict==='buy'?' The Entry signal is on as well: price has dipped deep enough, the one entry timing that beat chance in every period tested.':''} Expect it to be wrong on many individual candles; the edge is in staying with the trend.`;
 }
 
 // Spot (default) = buy and sell what you own, so a SELL has no stop or target: the trade is cash.
@@ -2637,11 +2703,11 @@ function renderLevels(a){
     const sym=(current&&current.symbol)||'it';
     const pc=v=>v!=null?(v-L.entry)/L.entry*100:null;
     return `<div class="levels-card">
-      ${head(L.active?'🎯 Spot: no trade — the signal is SELL':'🎯 Spot: no trade — downtrend (signal HOLD)',
+      ${head(L.active?'🎯 Spot: no trade — the signal is SELL':'🎯 Spot: no trade — downtrend (signal WAIT)',
         `On spot you can only buy and sell what you own, so a downtrend has no stop-loss or take-profit to set: the trade is to <b>stay in cash</b>. If you still hold ${sym}, the signal says sell. These ${L.where}s would change the call — they move every candle.`)}
       <div class="lvl-list">
         ${row('BUY','tp',L.buyAbove,L.buyAbove!=null?'a '+L.where+' above this turns the signal to BUY — your entry':'no single '+L.where+' can turn it BUY yet — the downtrend needs more candles',pc(L.buyAbove),'entry')}
-        ${row('HOLD','tp',L.exit,L.exit!=null?'a '+L.where+' above this ends the SELL (turns HOLD) — still no buy':L.exitBeyond==='above'?'more than 60% above — the downtrend is very strong':'—',pc(L.exit),'')}
+        ${row('HOLD','tp',L.exit,L.exit!=null?'a '+L.where+' above this ends the SELL — still no buy':L.exitBeyond==='above'?'more than 60% above — the downtrend is very strong':'—',pc(L.exit),'')}
         ${row('NOW','entry',L.entry,'current price',0,'')}
       </div>
       <div class="trail-hint">🧭 <b>How to use it:</b> wait. Once a ${L.where} lands above the BUY line, the Terminal turns BUY and this card shows your stop-loss (the exit line + a 3× daily ATR safety stop) and targets. Turn on <b>🔔 Email me when it changes</b> to get that by email. Trading futures? Switch to <b>Futures</b> above to see short-trade levels.</div>
@@ -2650,7 +2716,7 @@ function renderLevels(a){
   }
   const isShort=L.dir==='short', S=L.stats, side=isShort?'SELL':'BUY';
   const state=L.active?(isShort?'SHORT — signal is SELL':'LONG — signal is BUY')
-    :(isShort?'Downtrend, but price has already dropped hard — levels if you hold a short':(a.core.timing==='extended'?'Uptrend, but price has already run up — levels if you hold a long':'Uptrend, waiting for a dip — levels if you hold a long'));
+    :(isShort?'Downtrend, but price has already dropped hard — levels if you hold a short':(a.core.timing==='extended'?'Uptrend, but price has already run up — levels if you hold a long':'Uptrend, waiting for the Entry signal — levels if you hold a long'));
   const exitTxt=L.exit!=null
     ? (L.exitNow?`⚠ price is past this line — a ${L.where} here ends the signal`:`signal ends on a ${L.where} ${isShort?'above':'below'}`)
     : L.exitBeyond?(L.exitNow?`the trend call ends at the next ${L.where} wherever price closes`:`more than ${isShort?'60% above':'50% below'} — the trend is very strong`):'—';
@@ -2881,11 +2947,11 @@ function cardConfluence(a){
 }
 // The three entry-timing gauges behind DIP / STRETCHED, on the last closed candle
 function cardStretch(a){
-  const s=a.core.stretch,R=typeof IND_RECORD!=='undefined'&&IND_RECORD.calls[a.tf];
+  const s=a.core.stretch;
   return `<div class="card">
     <div class="card-h"><span class="card-name">Stretch</span><span class="pill neutral">${s<0?'stretched down':s>0?'stretched up':'none'}</span></div>
     <div class="card-val" style="font-size:18px">${s<0?'▼ low':s>0?'▲ high':'mid-range'}</div>
-    <div class="card-desc">Two of three gauges (RSI, Stochastic, Bollinger) must agree. ${a.core.intraday&&R&&a.market==='crypto'?`Stretched down while the daily trend is up was right ${R.buy.right.toFixed(0)}% of the time here.`:'Used for entry timing on the 15m, 1h and 4h charts.'}</div>
+    <div class="card-desc">Two of three gauges (RSI, Stochastic, Bollinger) must agree. Stretched down is one part of the Entry signal on the 15m, 1h and 4h charts.</div>
   </div>`;
 }
 function cardSuper(a){
@@ -3121,24 +3187,17 @@ function renderChart(d,a,tf){
       levelLines;
   }
 
-  // ===== PAST SIGNAL MARKERS: where this signal itself said BUY / SELL (closed candles) =====
+  // ===== PAST SIGNALS on the chart: ▲▼ trend starts · ◆ early · ● entry. Drawn outside the candle, stacked when they share one. =====
   let sigMarks='';
-  if(a.history&&a.history.length){
-    a.history.forEach(h=>{
-      const i=h.i-start;
-      if(i<0||i>=P.length)return;
-      const px=P[i]; if(px==null)return;
-      const isBuy=h.verdict==='buy';
-      const col=isBuy?'#00e08a':'#ff3d5e';
-      const yy=y(px);
-      const ty=isBuy?(useCandles&&Lo[i]?y(Lo[i]):yy)+13:(useCandles&&Hi[i]?y(Hi[i]):yy)-13;   // outside the candle, so it never hides behind it
-      const tri=isBuy
-        ? `${x(i)},${ty-6} ${x(i)-5},${ty+4} ${x(i)+5},${ty+4}`
-        : `${x(i)},${ty+6} ${x(i)-5},${ty-4} ${x(i)+5},${ty-4}`;
-      sigMarks+=`<polygon points="${tri}" fill="${col}" opacity=".9"/>`+
-        `<circle cx="${x(i)}" cy="${yy}" r="2.5" fill="${col}"/>`;
-    });
-  }
+  const used={};
+  (a.marks||[]).forEach(m=>{
+    const i=m.i-start;if(i<0||i>=P.length||P[i]==null)return;
+    const up=m.side>0,key=i+(up?'u':'d'),k=used[key]=(used[key]||0)+1;
+    const ty=(up?y(useCandles&&Lo[i]?Lo[i]:P[i])+13*k:y(useCandles&&Hi[i]?Hi[i]:P[i])-13*k),X=x(i),g=up?1:-1,t=`<title>${m.k==='trend'?(up?'Trend turned up':'Trend turned down'):m.k==='early'?(up?'Early BUY':'Early SELL'):'Entry: buy the dip'}</title>`;
+    sigMarks+=m.k==='trend'?`<polygon points="${X},${ty-7*g} ${X-6},${ty+5*g} ${X+6},${ty+5*g}" fill="${up?'#00e08a':'#ff3d5e'}">${t}</polygon>`
+      :m.k==='early'?`<polygon points="${X},${ty-6} ${X+5},${ty} ${X},${ty+6} ${X-5},${ty}" fill="${up?'#ffc65c':'none'}" stroke="#ffc65c" stroke-width="1.5">${t}</polygon>`
+      :`<circle cx="${X}" cy="${ty}" r="4.5" fill="#4d9bff">${t}</circle>`;
+  });
 
   // toggle legend item helper
   const leg=(key,col,label)=>`<span class="leg toggle ${T[key]?'':'off'}" onclick="toggleLine('${key}')"><b style="background:${col}"></b>${label}</span>`;
@@ -3193,7 +3252,8 @@ function renderChart(d,a,tf){
       <button class="ctool" onclick="chartPan(-1)">◀</button>
       <button class="ctool" onclick="chartPan(1)">▶</button>
       <button class="ctool" onclick="chartReset()">⟲</button>
-      <span class="ctool-info">${count} bars · ${zoomPct}% · drag/scroll · ${(a.divs||[]).length} divergence${(a.divs||[]).length===1?'':'s'}${showLevels?' · ▬ entry/SL/TP':''} · ▲ BUY ▼ SELL calls</span>
+      <span class="ctool-info">${count} bars · ${zoomPct}% · drag/scroll · ${(a.divs||[]).length} divergence${(a.divs||[]).length===1?'':'s'}${showLevels?' · ▬ entry/SL/TP':''}</span>
+      <span class="ctool-info">Signals: <i style="color:#00e08a">▲</i> trend up · <i style="color:#ff3d5e">▼</i> trend down · <i style="color:#ffc65c">◆</i> early buy · <i style="color:#ffc65c">◇</i> early sell · <i style="color:#4d9bff">●</i> entry</span>
     </div>
     <svg id="mainChart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:360px;cursor:crosshair;touch-action:none">
       ${T.boll?`<path d="${bandFill}" fill="rgba(20,241,149,.07)"/>
@@ -3350,6 +3410,17 @@ const REFRESH_SEC=10;
 let secsLeft=REFRESH_SEC;
 let autoOn=true;
 
+// Bitcoin's daily trend: the Early and Entry signals only count when it is on the same side. Without it they still work, and the cards say so.
+let btcDay=null,btcDayAt=0,btcDayBusy=null;
+function loadBtcDay(){return btcDay&&Date.now()-btcDayAt<6e5?btcDay:btcDayBusy||(btcDayBusy=fetchBtcDay().finally(()=>{btcDayBusy=null;}));}
+async function fetchBtcDay(){
+  const saved=current;let p;
+  current={mode:'cex',id:'bitcoin',symbol:'BTC',binance:'BTCUSDT'};
+  try{p=fetchBinance('day');}finally{current=saved;}                 // the symbol is read before the first await
+  try{btcDay=buildAnchor(await p);btcDayAt=Date.now();}catch(e){}
+  return btcDay;
+}
+
 // ---------- boot ----------
 async function load(tf,silent=false){
   activeTf=tf;
@@ -3360,17 +3431,16 @@ async function load(tf,silent=false){
   }
   try{
     // refresh always re-pulls live data; switching uses cache if present
-    if(silent||!chart[key])chart[key]=await getData(tf);
     // Intraday charts take their direction from the DAILY trend (the chart's own fast signals had no edge in testing).
     // Fail-safe: if the daily fetch errors, the signal falls back to the chart itself and says so.
-    chart[key].tfKey=tf;
-    try{
-      if(tf==='15m'||tf==='1h'||tf==='4h'){
-        const hKey=current.id+'|day';
-        if(silent||!chart[hKey])chart[hKey]=await getData('day');
-        chart[key].anchor=buildAnchor(chart[hKey]);
-      }else chart[key].anchor=null;
-    }catch(e){chart[key].anchor=null;}
+    const hKey=current.id+'|day',intra=tf==='15m'||tf==='1h'||tf==='4h',slow=tf==='week'||tf==='month';
+    const get=(k,t)=>silent||!chart[k]?getData(t):chart[k];
+    const main=get(key,tf);if(current.mode==='dex')await main;          // token data is rate-limited: look the pool up once, then ask for the rest
+    const [d,day,btc]=await Promise.all([main,intra?Promise.resolve(get(hKey,'day')).catch(()=>null):null,current.yahoo||slow?null:loadBtcDay()]);
+    chart[key]=d;if(day)chart[hKey]=day;
+    d.tfKey=tf;d.btc=btc;d.anchor=null;
+    if(day)try{d.anchor=buildAnchor(day);}catch(e){}
+    if(key!==current.id+'|'+activeTf)return;                          // another coin or timeframe was picked while this was loading
     render(chart[key],tf);
     const src=chart[key].source||'live';
     document.getElementById('status').textContent='Live · '+src+' · '+current.name+' · updated '+new Date().toLocaleTimeString();
@@ -4974,7 +5044,7 @@ function aryxBackToLanding(){
   function hasCore(){ return typeof coreRead==='function' && typeof coreSeries==='function' && typeof buildAnchor==='function'; }
   // One rule, live and in the backtest: BUY → buy · stay in while the trend consensus is still up
   // (incl. "extended" = wait-for-pullback on intraday) · trend no longer up (HOLD/SELL) → sell to cash. Long-only.
-  // (The Terminal's intraday BUY waits for a dip; the bot does not: in testing, waiting missed about 30% of trends and earned less.)
+  // (The Terminal's intraday BUY waits for the Entry signal; the bot does not: 59% of 4h and 49% of 1h uptrends never gave one.)
   function coreTarget(dir, buyNow){ return dir<=0 ? 'flat' : buyNow ? 'long' : null; }
   function corePlan(c, day, tf){
     // decisions for every closed candle; the engine's inputs are causal, so one pass = a bar-by-bar replay
@@ -5182,7 +5252,7 @@ function aryxBackToLanding(){
       (s?'<div class="bs-meta">'+(s.mode==='daily'?'Daily':'Chart')+' trend consensus '+(s.net>0?'+':'')+s.net+' of 7 · timing: '+s.timing+' · '+'read on the last closed candle ('+new Date(s.bar).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+')</div>':'')+
       '<div class="bs-act">'+act+'</div>'+line+
       '<div class="bs-exit">'+esc(exitsLine())+'</div>'+
-      '<div class="bs-rule">Rule: buy when the daily trend is up'+(st.tf==='day'?'':' and price isn\'t stretched. The Terminal\'s '+TFLBL[st.tf]+' BUY also waits for a dip; the bot doesn\'t, because waiting missed about 30% of trends')+' · hold while the trend consensus stays up (+4 of 7 or better) · sell to cash when it turns HOLD/SELL. In testing, that exit beat every fixed stop and take-profit: about 3 in 10 trades win, and the winners are much bigger than the losers. The safety stop only catches crashes between closes.'+(st.tf==='day'?'':' <b>Daily</b> had the strongest record; intraday calls were weaker.')+'</div>'+rec;
+      '<div class="bs-rule">Rule: buy when the daily trend is up'+(st.tf==='day'?'':' and price isn\'t stretched. The Terminal\'s '+TFLBL[st.tf]+' BUY also waits for the Entry signal; the bot doesn\'t, because about half of all uptrends never give one')+' · hold while the trend consensus stays up (+4 of 7 or better) · sell to cash when it turns HOLD/SELL. In testing, that exit beat every fixed stop and take-profit: about 3 in 10 trades win, and the winners are much bigger than the losers. The safety stop only catches crashes between closes.'+(st.tf==='day'?'':' <b>Daily</b> had the strongest record; intraday calls were weaker.')+'</div>'+rec;
   }
   function render(){
     var eq=equity(), base=st.start||START, ret=(eq/base-1)*100;

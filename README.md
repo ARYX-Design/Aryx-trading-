@@ -47,7 +47,7 @@ index.html          Landing page + auth modal
 app.html            Trading dashboard (live chart + indicators)
 css/                styles.css (site) · app.css (dashboard)
 js/                 main.js (landing) · auth.js (auth client) · app.js (dashboard)
-                    signal-core.js (Signal Core v3 + trade levels, shared by app.html and the server)
+                    signal-core.js (Signal Core v3 + three signals + trade levels, shared by app.html and the server)
                     mover-core.js (Early Movers / Gems: real liquidity, traps, crash risk, score)
                     indicator-record.js (how often each indicator was right, measured; shown on the cards)
                     fx.js (€/$ display currency: live EUR/USDT rate + header switch)
@@ -190,12 +190,31 @@ and VWAP on live candles:
   - **Direction** = consensus of seven trend votes (EMA 12/26, price vs EMA50, 20-candle momentum, price vs
     20-candle average, 20-candle breakout state, MFI > 50, Chaikin flow); net ≥ 4 of 7 for BUY/SELL. On
     intraday charts the votes are read from the **daily candles** (last closed day).
-  - **Entry timing** = RSI + Stochastic + Bollinger position on the chart. On 15m/1h/4h a **BUY is only called on a
-    dip** in a daily uptrend (right 54–55% over the next 5 candles); mid-range (49–50%) and stretched (47–49%) show
-    HOLD. SELL = daily downtrend, unless price is already stretched down.
+  - **Entry timing** = the Entry signal (see "Three signals" below). On 15m/1h/4h a **BUY is only called when it is on**;
+    the rest of an uptrend shows HOLD. SELL = daily downtrend, unless price is already stretched down (WAIT).
   - A **track-record card** shows how the same read did on the loaded candles (hit rate, average move,
     edge vs a same-mix coin flip). The Signal Lab's adaptive blend was removed: it did not hold up out of sample.
   - Stochastic now uses true highs/lows; Binance falls back to its public mirror where the main API is refused.
+- **🚦 Three signals: Trend, Early, Entry** (Signal Core v3.2, December 2026) — the Terminal opens with one line on what to
+  do now and three cards, each with its state, the price that changes it, how often it was right and its last results on
+  this coin. All three are marked on the price chart. Read on closed candles only.
+  - **Trend — which way?** Unchanged: ±4 of the seven daily votes. 28% of 5,545 BUY trades won (23% in 2025–26); wins
+    averaged +41%, losses −6%.
+  - **Early — is it turning?** The fast Supertrend (7, 2) flips, at least 5 of 8 fast daily readings agree, and Bitcoin's own
+    trend score is on the same side. 71% of 1,953 early BUYs became an uptrend within 20 days (random days: 47%), a median
+    3 days sooner and 7% cheaper than the Trend signal; the rest lost 14% on average. Early SELL: 79% became a downtrend
+    (random days: 62%), but price was flat afterwards, so it is shown as a warning.
+  - **Entry — buy now?** Only in an uptrend and while Bitcoin's score is above zero. 1h/4h: price at least 1.5 daily ATRs under
+    its 48-hour high and oversold on 2 of 3 gauges (15m charts read their 1h candles); daily: 2-day RSI under 10. Higher
+    24 hours later 61% of the time on 4h and 62% on 1h, 3 days later 60% on daily, against 49–50% for any other moment in an
+    uptrend. On 24 other coins that played no part in choosing the 1h rule: 57% against 47%.
+  - **How the rules were chosen:** about 30 early triggers and over 40 dip rules compared on data up to 2022, then judged on
+    2023–24 and 2025–26. The cards also show the 2025–26 figure. What did not work: buying dips after an Early BUY (47–52%), selling bounces
+    in a downtrend, RSI divergences, volume surges, dips on 15m candles.
+  - If an entry fires while price is already under the trend's exit line, the card says "risky" and the call stays HOLD: held
+    to the end of the trend, those trades made about 0%.
+  - **Stocks:** early BUY 73% (any day 59%), early SELL 63% (47%), daily entry 56% (53%). Not measured on other markets.
+  - The Auto-Bot and the signal emails follow the Trend signal, as before.
 - **🔬 Indicator accuracy update** (Signal Core v3.1, December 2026)
   - **Maths checked against TA-Lib / the published definitions** on 30 windows of 500 candles. Fixed: MFI rounding ties
     (and it voted bullish on assets with no volume), Parabolic SAR on reversal candles, squeeze momentum (wrong sign on
