@@ -43,3 +43,36 @@ CREATE TABLE IF NOT EXISTS alerts_meta (
   k text PRIMARY KEY,                   -- throttles: 'cron', 'stops', 'test:<user id>'
   at timestamptz NOT NULL DEFAULT now()
 );
+
+-- The signal scorecard (api/scorecard.js): one row per signal, written once when it fires; only the result is filled in later
+CREATE TABLE IF NOT EXISTS scorecard_signals (
+  sym text NOT NULL,                    -- 'BTC'
+  kind text NOT NULL,                   -- 'trend' | 'early' | 'entry'
+  tf text NOT NULL,                     -- 'day' | '4h' | '1h'
+  side smallint NOT NULL,               -- 1 = buy / up, -1 = sell / down
+  at bigint NOT NULL,                   -- close time (ms) of the candle it fired on
+  price double precision NOT NULL,
+  rank int,
+  seen_at timestamptz NOT NULL DEFAULT now(),
+  live boolean NOT NULL,                -- written within 24 hours of firing, before any result could be known
+  res text NOT NULL DEFAULT 'open',     -- open | done | conf | fail | time | gone (stopped trading)
+  end_at bigint,
+  end_price double precision,
+  ret double precision,                 -- move in the signal's direction, before fees
+  ok boolean,                           -- was it right? NULL = not known yet
+  PRIMARY KEY (sym, kind, tf, side, at)
+);
+CREATE INDEX IF NOT EXISTS idx_scorecard_at ON scorecard_signals (at DESC);
+CREATE TABLE IF NOT EXISTS scorecard_coins (
+  sym text PRIMARY KEY,
+  name text,
+  cg_id text,                           -- CoinGecko id
+  rank int,
+  active boolean NOT NULL DEFAULT true, -- in the top 100 now
+  state jsonb,                          -- what its signals say now
+  checked_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS scorecard_meta (
+  k text PRIMARY KEY,                   -- 'start', 'try', 'done', 'universe'
+  at timestamptz NOT NULL DEFAULT now()
+);
