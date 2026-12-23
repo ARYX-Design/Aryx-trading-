@@ -160,7 +160,7 @@ const MoverCore = (function () {
   }
   // The same ticker at under a fifth of the market cap of a properly traded token is an impostor, whoever launched it
   function copycats(read) {
-    const top = {}, key = m => String(m.sym).toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const top = {}, key = m => String(m.sym).toUpperCase().replace(/[^\p{L}\p{N}]/gu, '') || String(m.sym);   // an emoji-only ticker stays itself
     read.forEach(m => { if (m.trap || m.asset || m.liq < 5e4) return; const u = key(m); if (!top[u] || m.mcap > top[u].mcap) top[u] = m; });
     read.forEach(m => { const o = top[key(m)]; m.copyOf = o && o.addr !== m.addr && m.mcap < o.mcap * 0.2 ? o.sym.slice(0, 12) + ' on ' + o.chain : ''; });
   }
