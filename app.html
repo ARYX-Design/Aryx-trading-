@@ -2519,7 +2519,7 @@ function signalCards(a){
     const led=c.dir&&now&&!now.cut?E.past.find(x=>x.res==='conf'&&x.side===c.dir&&x.j===now.i):null, days=led?Math.round((led.jTime-led.time)/864e5):0;
     const text=A?`${up?'It may be turning up':'It may be turning down'}. Fired ${day(A.at)} at ${num(A.price)}; price is ${pc(a.price/A.price-1)} from there. Not confirmed yet.`
       :q.all?`The fast readings point ${up?'up':'down'}, but this is not a fresh turn, so there is no signal.`
-      :`No ${up?'upturn':'downturn'} in sight.${led?` The current ${c.dir>0?'uptrend':'downtrend'} was flagged ${days} day${days===1?'':'s'} before the Trend signal.`:''} It fires when ${q.btc==null?'both':'all three'} are true:`;
+      :`${[q.flip,q.k>=EARLY_NEED,q.btc].filter(Boolean).length>=2?'Close, but not yet.':`No ${up?'upturn':'downturn'} in sight.`}${led?` The current ${c.dir>0?'uptrend':'downtrend'} was flagged ${days} day${days===1?'':'s'} before the Trend signal.`:''} It fires when ${q.btc==null?'both':'all three'} are true:`;
     const list=A||q.all?'':`<ul class="s3-k">${chk(q.flip,`Fast trend line has flipped ${up?'up':'down'}`)}${chk(q.k>=EARLY_NEED,`${q.k} of 8 fast readings point ${up?'up':'down'} (needs ${EARLY_NEED})`)}${q.btc==null?'':chk(q.btc,isBtc?`Its own trend score is ${up?'above':'below'} zero`:`Bitcoin's trend score is ${up?'above':'below'} zero`)}</ul>`;
     const pl=A?line(`Fails: daily close ${up?'below':'above'}`,E.line)+(up?flip(`Confirmed: ${where} above`,L.buyAbove):''):!q.flip?line(`Fast line: daily close ${up?'above':'below'}`,E.line):'';
     const st=R.early.stock[up?'buy':'sell'],n1=stock?st[0]:r.conf,n0=stock?st[1]:r.rnd;
