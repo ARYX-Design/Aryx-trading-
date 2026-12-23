@@ -221,7 +221,7 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
   .card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
   .card-name{font-family:'Syne';font-weight:700;font-size:15px;letter-spacing:.5px}
-  .pill{font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:20px;text-transform:uppercase}
+  .pill{white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:20px;text-transform:uppercase}
   .pill.buy{background:rgba(0,224,138,.14);color:var(--buy)}
   .pill.sell{background:rgba(255,61,94,.14);color:var(--sell)}
   .pill.neutral{background:rgba(240,180,41,.14);color:var(--neutral)}
@@ -287,6 +287,17 @@
   .log-tag{font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:6px;font-size:10px;min-width:54px;text-align:center}
   .log-tag.buy{background:rgba(0,224,138,.14);color:var(--buy)}
   .log-tag.sell{background:rgba(255,61,94,.14);color:var(--sell)}
+  .log-tag.info{background:rgba(138,151,168,.14);color:var(--dim)}
+  .rec{font-size:11px;color:var(--dim);line-height:1.45;margin-top:9px;padding-top:8px;border-top:1px solid var(--grid)}
+  .rec b,.scard td b{font-weight:700;color:var(--dim)} .rec b{display:block}
+  .rec b.ok,.scard td b.ok{color:var(--buy)} .rec b.mid,.scard td b.mid{color:var(--neutral)} .rec b.bad,.scard td b.bad{color:var(--sell)}
+  .v-act{font-size:15px;line-height:1.45;margin-top:10px;max-width:62ch}
+  .scard{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .scard summary{cursor:pointer;font-size:13px;font-weight:700;padding:6px 0}
+  .scard-w{overflow-x:auto} .scard table{width:100%;border-collapse:collapse;font-size:12px;min-width:440px}
+  .scard th,.scard td{text-align:right;padding:6px 8px;border-top:1px solid var(--grid);font-variant-numeric:tabular-nums}
+  .scard th{font-size:11px;font-weight:600;color:var(--dim);border-top:0} .scard th:first-child,.scard td:first-child{text-align:left} .scard th:last-child,.scard td:last-child{text-align:left}
+  @media(max-width:560px){.scard table{min-width:0;font-size:11.5px} .scard th,.scard td{padding:6px 5px} .scard th:nth-child(3),.scard td:nth-child(3){display:none}}   /* phone: drop Chance so Result stays visible */
   .log-ind{font-weight:700;min-width:70px}
   .log-txt{color:var(--dim);flex:1}
 
@@ -1152,7 +1163,7 @@
       <div class="chart-title">🤖 Auto-Bot — trades the Terminal signal</div>
       <span class="bot-badge">Paper wallet · no real funds</span>
     </div>
-    <div class="mover-note">A virtual wallet that <b>auto-trades the Terminal's BUY / SELL / HOLD call</b> (Signal Core v3 — the same engine, on the same real Binance candles). It buys on BUY, holds while the trend stays up and sells to cash when it doesn't — the exit that beat every fixed stop and take-profit in testing — with a safety stop for crashes and 0.1% fees on every trade. <b>No real money, no exchange keys — nothing is actually bought or sold.</b> It trades while Aryx is open in a browser tab and picks up where it left off when you come back. In the Terminal, tap <b>🤖 Auto-trade this signal</b> to follow any Binance coin. Paper results do not predict real trading.</div>
+    <div class="mover-note">A virtual wallet that <b>auto-trades the Terminal's trend signal</b> (Signal Core v3 — the same engine, on the same real Binance candles). It buys when the daily trend turns up, holds while the trend stays up and sells to cash when it doesn't — the exit that beat every fixed stop and take-profit in testing — with a safety stop for crashes and 0.1% fees on every trade. <b>No real money, no exchange keys — nothing is actually bought or sold.</b> It trades while Aryx is open in a browser tab and picks up where it left off when you come back. In the Terminal, tap <b>🤖 Auto-trade this signal</b> to follow any Binance coin. Paper results do not predict real trading.</div>
 
     <div class="bot-wallet">
       <div class="bw"><span>Equity</span><strong id="botEquity">$10,000</strong></div>
@@ -1218,7 +1229,7 @@
       <div class="chart-title">📊 Stocks &amp; the crypto link</div>
       <div class="mv-hr"><span id="stkStamp" class="mv-status"></span><button id="stkRefresh" class="ctool">↻ refresh</button></div>
     </div>
-    <div class="mover-note">US indices, big tech and crypto-linked stocks with the same composite signal the Terminal uses — plus <b>how tightly crypto is moving with the stock market right now</b>: correlations, beta, what Bitcoin has done on big Nasdaq down days, and which crypto stocks amplify Bitcoin. Daily data (Yahoo Finance / Stooq), refreshed every 10 minutes. Tap any stock to open the full chart and Signal Lab in the Terminal. <b>Not investment advice.</b></div>
+    <div class="mover-note">US indices, big tech and crypto-linked stocks with the same trend signal the Terminal uses. That signal was built for crypto: tested on 51 US stocks since 2007 it made 2.9% a year against 11.3% for just holding, so treat it as a trend label here, not advice. Plus <b>how tightly crypto is moving with the stock market right now</b>: correlations, beta, what Bitcoin has done on big Nasdaq down days, and which crypto stocks amplify Bitcoin. Daily data (Yahoo Finance / Stooq), refreshed every 10 minutes. Tap any stock to open the full chart and Signal Lab in the Terminal. <b>Not investment advice.</b></div>
 
     <div class="macro-section">🏛 Market pulse</div>
     <div class="stk-idx" id="stkIdx"><div class="macro-empty">Loading US indices…</div></div>
@@ -1357,7 +1368,8 @@
   <div class="footer-brand">aryx_trading</div>
 </div>
 
-<script src="js/signal-core.js?v=1"></script>
+<script src="js/signal-core.js?v=2"></script>
+<script src="js/indicator-record.js?v=1"></script>
 <script>
 // ============================================================
 //  LICENSE GATE  (Ed25519-signed keys, verified locally)
@@ -1628,13 +1640,21 @@ function keltner(highs,lows,closes,p=20,mult=1.5){
   return{mid,up:mid.map((m,i)=>m+mult*(at[i]||0)),lo:mid.map((m,i)=>m-mult*(at[i]||0))};
 }
 // TTM-style squeeze: Bollinger inside Keltner = volatility compression.
-// Release direction is read from price-vs-SMA20 momentum.
+// Release direction is the TTM momentum: linear regression of close − avg(20-bar range midpoint, SMA20).
 function squeezeState(highs,lows,closes){
   const b=boll(closes,20,2),kc=keltner(highs,lows,closes,20,1.5);
   const on=closes.map((_,i)=>(b.up[i]!=null&&b.up[i]<kc.up[i]&&b.lo[i]>kc.lo[i])?1:0);
   const s20=sma(closes,20);
-  const mom=closes.map((c,i)=>s20[i]==null?0:c-s20[i]);
+  const dv=closes.map((c,i)=>{if(s20[i]==null)return 0;let hi=-Infinity,lo=Infinity;
+    for(let j=i-19;j<=i;j++){if(highs[j]>hi)hi=highs[j];if(lows[j]<lo)lo=lows[j];}return c-((hi+lo)/2+s20[i])/2;});
+  const mom=closes.map((c,i)=>i<38?0:linreg(dv,i,20));
   return{on,mom};
+}
+// Value at bar i of the least-squares line through the last p points
+function linreg(arr,i,p){
+  let sx=0,sy=0,sxy=0,sxx=0;
+  for(let k=0;k<p;k++){const v=arr[i-p+1+k];sx+=k;sy+=v;sxy+=k*v;sxx+=k*k;}
+  const b=(p*sxy-sx*sy)/(p*sxx-sx*sx);return(sy-b*sx)/p+b*(p-1);
 }
 // Parabolic SAR — trailing stop-and-reverse; dir flips are classic trend triggers
 function psar(highs,lows,step=0.02,maxAf=0.2){
@@ -1649,11 +1669,11 @@ function psar(highs,lows,step=0.02,maxAf=0.2){
     sar=sar+af*(ep-sar);
     if(up){
       sar=Math.min(sar,lows[i-1],i>1?lows[i-2]:lows[i-1]);
-      if(lows[i]<sar){up=false;sar=ep;ep=lows[i];af=step;}
+      if(lows[i]<=sar){up=false;sar=Math.max(ep,highs[i-1],highs[i]);ep=lows[i];af=step;}   // Wilder: never inside the last two bars
       else if(highs[i]>ep){ep=highs[i];af=Math.min(maxAf,af+step);}
     }else{
       sar=Math.max(sar,highs[i-1],i>1?highs[i-2]:highs[i-1]);
-      if(highs[i]>sar){up=true;sar=ep;ep=highs[i];af=step;}
+      if(highs[i]>=sar){up=true;sar=Math.min(ep,lows[i-1],lows[i]);ep=highs[i];af=step;}
       else if(lows[i]<ep){ep=lows[i];af=Math.min(maxAf,af+step);}
     }
     sarArr[i]=sar;dir[i]=up?1:-1;
@@ -1680,9 +1700,8 @@ function choppiness(highs,lows,closes,p=14){
   return out;
 }
 // Donchian channel of the PRIOR p bars — turtle-style breakout detection
-// Classic floor-trader pivot points from the last COMPLETED bar
-function pivotPoints(highs,lows,closes){
-  const i=closes.length-2;
+// Classic floor-trader pivot points from bar i (a COMPLETED bar: the previous day, on intraday charts too)
+function pivotPoints(highs,lows,closes,i){
   if(i<0)return null;
   const H=highs[i],L=lows[i],C=closes[i],P=(H+L+C)/3;
   return{P,R1:2*P-L,S1:2*P-H,R2:P+(H-L),S2:P-(H-L),R3:H+2*(P-L),S3:L-2*(H-P)};
@@ -1698,7 +1717,7 @@ function fibLevels(highs,lows,look=120){
     :{f236:lo+0.236*dd,f382:lo+0.382*dd,f5:lo+0.5*dd,f618:lo+0.618*dd,f786:lo+0.786*dd};
   return Object.assign({hi,lo,upLeg},lv);
 }
-// Candlestick pattern read on the latest bar (needs real OHLC)
+// Candlestick pattern on the last bar passed in — callers pass closed candles only (needs real OHLC)
 function candlePatterns(opens,highs,lows,closes){
   const out=[],n=closes.length;
   if(!opens||n<3)return out;
@@ -1708,7 +1727,7 @@ function candlePatterns(opens,highs,lows,closes){
   const upWick=h-Math.max(o,c),dnWick=Math.min(o,c)-l;
   if(pc<po&&c>o&&c>=po&&o<=pc)out.push({type:'bullish',name:'Bullish engulfing',desc:'green body swallows the prior red body — buyers overpowered sellers'});
   if(pc>po&&c<o&&c<=po&&o>=pc)out.push({type:'bearish',name:'Bearish engulfing',desc:'red body swallows the prior green body — sellers overpowered buyers'});
-  if(dnWick>2*body&&upWick<body&&body>0)out.push({type:'bullish',name:'Hammer',desc:'long lower wick — dip was bought aggressively'});
+  if(dnWick>2*body&&upWick<body&&body>0)out.push({type:'bullish',name:'Hammer',desc:'long lower wick'});
   if(upWick>2*body&&dnWick<body&&body>0)out.push({type:'bearish',name:'Shooting star',desc:'long upper wick — rally was sold into'});
   if(body/range<0.1)out.push({type:'neutral',name:'Doji',desc:'open ≈ close — indecision bar'});
   return out;
@@ -1817,7 +1836,7 @@ async function fetchYahoo(tf){
   }
   const cut=Math.max(0,prices.length-500);
   return{prices:prices.slice(cut),opens:opens.slice(cut),highs:highs.slice(cut),
-    lows:lows.slice(cut),vols:vols.slice(cut),times:times.slice(cut),source:src};
+    lows:lows.slice(cut),vols:vols.slice(cut),times:times.slice(cut),source:src,usSession:!/=F$/.test(current.yahoo),market:/=F$/.test(current.yahoo)?'other':'stock'};
 }
 
 // ---------- GeckoTerminal (contract-address / DEX tokens) ----------
@@ -1902,18 +1921,24 @@ async function loadCoins(){
 function analyze(d){
   const {prices,vols}=d;
   const highs=d.highs||prices, lows=d.lows||prices;
-  const last=prices.length-1;
+  const last=prices.length-1, cl=closedIndex(d);      // cl = last CLOSED candle (last may still be open)
   const r=rsi(prices),e12=ema(prices,12),e21=ema(prices,21),e26=ema(prices,26),e50=ema(prices,50),b=boll(prices);
-  const avgVol=vols.slice(-20).reduce((a,x)=>a+x,0)/Math.min(20,vols.length);
-  const curVol=vols[last];
+  // Volume vs the 20 closed candles before it. An open candle is scaled to its pace; before a quarter of it has passed, the last closed one is used.
+  let volFrac=1;
+  if(cl<last){const end=candleEnd(d.times[last],d.tfKey,d),len=d.usSession&&(!d.tfKey||d.tfKey==='day')?234e5:end-d.times[last];volFrac=Math.max(0,Math.min(1,1-(end-Date.now())/len));}
+  const vi=volFrac<0.25?cl:last, prevV=vols.slice(Math.max(0,vi-20),vi);
+  const avgVol=prevV.reduce((a,x)=>a+x,0)/(prevV.length||1);
+  const curVol=vols[vi]/(vi===last?volFrac:1);
 
   const rsiV=r[last], price=prices[last];
   const signals=[];let score=0;
 
   // RSI
   let rsiSig='neutral';
-  if(rsiV<30){rsiSig='buy';signals.push(['buy','RSI','Oversold ('+rsiV.toFixed(1)+') — stretched down; a bounce is likelier on intraday charts, but in a downtrend it can stay oversold'])}
-  else if(rsiV>70){rsiSig='sell';signals.push(['sell','RSI','Overbought ('+rsiV.toFixed(1)+') — stretched up; late entries here have a poor record on intraday charts'])}
+  // Extremes say how stretched price is, not which way it goes: traded as BUY/SELL on daily candles they lost money.
+  let rsiLab='';
+  if(rsiV<30){rsiLab='oversold';signals.push(['info','RSI','Oversold ('+rsiV.toFixed(1)+') — stretched down. Useful for timing a buy in an uptrend, not a BUY on its own'])}
+  else if(rsiV>70){rsiLab='overbought';signals.push(['info','RSI','Overbought ('+rsiV.toFixed(1)+') — stretched up. Strong trends stay overbought, so not a SELL on its own'])}
 
   // EMA cross
   const eDiff=e12[last]-e26[last], ePrev=e12[last-1]-e26[last-1];
@@ -1927,16 +1952,17 @@ function analyze(d){
 
   // Bollinger
   let bollSig='neutral';
-  if(price<=b.lo[last]){bollSig='buy';signals.push(['buy','BOLL','Price at/below lower band — stretched down'])}
-  else if(price>=b.up[last]){bollSig='sell';signals.push(['sell','BOLL','Price at/above upper band — stretched up'])}
+  let bollLab='';
+  if(price<=b.lo[last]){bollLab='low';signals.push(['info','BOLL','Price at/below lower band — stretched down'])}
+  else if(price>=b.up[last]){bollLab='high';signals.push(['info','BOLL','Price at/above upper band — stretched up'])}
 
   // Volume
-  const volRatio=curVol/avgVol;
+  const volRatio=avgVol>0?curVol/avgVol:0;
   let volSig='neutral';
-  const dirUp=prices[last]>prices[last-1];
+  const dirUp=prices[vi]>prices[vi-1];
   if(volRatio>1.3){
-    if(dirUp){volSig='buy';score+=1;signals.push(['buy','VOLUME','Surge ('+volRatio.toFixed(1)+'×) on green candle — conviction'])}
-    else{volSig='sell';score-=1;signals.push(['sell','VOLUME','Surge ('+volRatio.toFixed(1)+'×) on red candle — distribution'])}
+    if(dirUp){volSig='buy';score+=1;signals.push(['buy','VOLUME','Surge ('+volRatio.toFixed(1)+'×) on a green candle'])}
+    else{volSig='sell';score-=1;signals.push(['sell','VOLUME','Surge ('+volRatio.toFixed(1)+'×) on a red candle'])}
   }
 
   // ===== LEADING INDICATORS (reduced lag) =====
@@ -1954,9 +1980,9 @@ function analyze(d){
   let tsSig='neutral';
   // acceleration is the leading edge: speeding up vs slowing down
   if(vel>0&&acc>0){tsSig='buy';leadScore+=2;signals.push(['buy','SPEED','Uptrend accelerating — velocity '+vel.toFixed(2)+'%, gaining'])}
-  else if(vel>0&&acc<0){tsSig='neutral';leadScore+=.3;signals.push(['sell','SPEED','Uptrend decelerating — momentum fading, early warning'])}
+  else if(vel>0&&acc<0){tsSig='neutral';leadScore+=.3;signals.push(['info','SPEED','Uptrend decelerating — momentum fading'])}
   else if(vel<0&&acc<0){tsSig='sell';leadScore-=2;signals.push(['sell','SPEED','Downtrend accelerating — velocity '+vel.toFixed(2)+'%, worsening'])}
-  else if(vel<0&&acc>0){tsSig='neutral';leadScore-=.3;signals.push(['buy','SPEED','Downtrend slowing — possible bottoming, early warning'])}
+  else if(vel<0&&acc>0){tsSig='neutral';leadScore-=.3;signals.push(['info','SPEED','Downtrend slowing'])}
 
   // MACD histogram — leads the cross
   const mac=macd(prices);
@@ -1967,16 +1993,15 @@ function analyze(d){
   else{macdSig='sell';leadScore-=1;
     if(histPrev>=0)signals.push(['sell','MACD','Histogram flipped negative — momentum turning down'])}
   // histogram shrinking = leading divergence
-  if(hist>0&&hist<histPrev)signals.push(['sell','MACD','Bullish momentum shrinking — losing thrust']);
-  if(hist<0&&hist>histPrev)signals.push(['buy','MACD','Bearish momentum shrinking — selling exhausting']);
+  if(hist>0&&hist<histPrev)signals.push(['info','MACD','Bullish momentum shrinking']);
+  if(hist<0&&hist>histPrev)signals.push(['info','MACD','Bearish momentum shrinking']);
 
   // Stochastic — fast extremes
   const st=stoch(prices,14,3,highs,lows),stK=st.k[last],stD=st.d[last];
   let stochSig='neutral';
-  if(stK<20){stochSig='buy';leadScore+=1;signals.push(['buy','STOCH','%K oversold ('+stK.toFixed(0)+') — fast reversal zone'])}
-  else if(stK>80){stochSig='sell';leadScore-=1;signals.push(['sell','STOCH','%K overbought ('+stK.toFixed(0)+') — fast reversal zone'])}
-  else if(stK>stD){stochSig='buy';leadScore+=.4}
-  else{stochSig='sell';leadScore-=.4}
+  let stochLab='mid-range';
+  if(stK<20){stochLab='oversold';signals.push(['info','STOCH','%K oversold ('+stK.toFixed(0)+') — stretched down'])}
+  else if(stK>80){stochLab='overbought';signals.push(['info','STOCH','%K overbought ('+stK.toFixed(0)+') — stretched up'])}
 
   // combine: leading indicators get blended into total
   score+=leadScore*0.7;
@@ -1999,7 +2024,7 @@ function analyze(d){
   if(adxV>=25){
     if(plusDI>minusDI){adxSig='buy';score+=1;signals.push(['buy','ADX','Strong trend ('+adxV.toFixed(0)+') with +DI leading — trend up'])}
     else{adxSig='sell';score-=1;signals.push(['sell','ADX','Strong trend ('+adxV.toFixed(0)+') with -DI leading — trend down'])}
-  }else if(adxV<20){signals.push(['sell','ADX','Weak/no trend ('+adxV.toFixed(0)+') — ranging, avoid trend trades'])}
+  }else if(adxV<20){signals.push(['info','ADX','Weak/no trend ('+adxV.toFixed(0)+') — ranging'])}
 
   // OBV — volume-flow trend (rising OBV confirms buying pressure)
   const obvArr=obv(prices,vols);
@@ -2009,46 +2034,43 @@ function analyze(d){
   else if(obvNow<obvPast){obvSig='sell';score-=0.5}
   // OBV divergence vs price (leading)
   const priceUp10=prices[last]>prices[Math.max(0,last-10)];
-  if(priceUp10&&obvNow<obvPast)signals.push(['sell','OBV','Price up but volume-flow falling — bearish divergence']);
-  if(!priceUp10&&obvNow>obvPast)signals.push(['buy','OBV','Price down but volume-flow rising — bullish divergence']);
+  if(priceUp10&&obvNow<obvPast)signals.push(['info','OBV','Price up but volume flow falling']);
+  if(!priceUp10&&obvNow>obvPast)signals.push(['info','OBV','Price down but volume flow rising']);
 
   // ===== HIGH-ACCURACY: Supertrend (heavy weight — strong trend follower) =====
   const str=supertrend(highs,lows,prices,10,3);
   const stDir=str.dir[last], stPrev=str.dir[last-1], stLine=str.line[last];
   let superSig='neutral';
   if(stDir===1){superSig='buy';score+=2;
-    if(stPrev===-1)signals.push(['buy','SUPER','Supertrend flipped UP — new bullish trend confirmed']);
+    if(stPrev===-1)signals.push(['buy','SUPER','Supertrend flipped UP']);
     else signals.push(['buy','SUPER','Supertrend bullish — price holding above the trend line']);}
   else{superSig='sell';score-=2;
-    if(stPrev===1)signals.push(['sell','SUPER','Supertrend flipped DOWN — new bearish trend confirmed']);
+    if(stPrev===1)signals.push(['sell','SUPER','Supertrend flipped DOWN']);
     else signals.push(['sell','SUPER','Supertrend bearish — price below the trend line']);}
 
   // ===== HIGH-ACCURACY: Money Flow Index (volume-weighted RSI) =====
   const mfiArr=mfi(highs,lows,prices,vols,14),mfiV=mfiArr[last];
   let mfiSig='neutral';
   if(mfiV!=null){
-    if(mfiV<=20){mfiSig='buy';score+=1;signals.push(['buy','MFI','Money Flow oversold ('+mfiV.toFixed(0)+') — buyers likely stepping in'])}
-    else if(mfiV>=80){mfiSig='sell';score-=1;signals.push(['sell','MFI','Money Flow overbought ('+mfiV.toFixed(0)+') — distribution risk'])}
-    else if(mfiV>50)mfiSig='buy'; else mfiSig='sell';
+    mfiSig=mfiV>50?'buy':mfiV<50?'sell':'neutral';
+    if(mfiV<=20||mfiV>=80)signals.push(['info','MFI','Money Flow '+(mfiV<=20?'oversold':'overbought')+' ('+mfiV.toFixed(0)+') — stretched '+(mfiV<=20?'down':'up')]);
   }
 
   // ===== PRO PACK: StochRSI · CMF · PSAR · Squeeze · Donchian · VWAP · Choppiness · Patterns =====
   // StochRSI — fastest reversal trigger; scored only at extremes / extreme crossings
   const srsi=stochRsi(prices);
   const srsiK=srsi.k[last]!=null?srsi.k[last]:50, srsiD=srsi.d[last]!=null?srsi.d[last]:50;
-  let srsiSig='neutral',srsiPts=0;
-  if(srsiK<20&&srsiK>srsiD){srsiSig='buy';srsiPts=1;signals.push(['buy','SRSI','StochRSI curling up out of oversold ('+srsiK.toFixed(0)+') — fast reversal trigger'])}
-  else if(srsiK>80&&srsiK<srsiD){srsiSig='sell';srsiPts=-1;signals.push(['sell','SRSI','StochRSI rolling over from overbought ('+srsiK.toFixed(0)+') — fast reversal trigger'])}
-  else if(srsiK<20){srsiSig='buy';srsiPts=.5}
-  else if(srsiK>80){srsiSig='sell';srsiPts=-.5}
+  let srsiSig='neutral',srsiPts=0,srsiLab=srsiK<20?'oversold':srsiK>80?'overbought':'mid-range';
+  if(srsiK<20&&srsiK>srsiD){signals.push(['info','SRSI','StochRSI turning up inside oversold ('+srsiK.toFixed(0)+')'])}
+  else if(srsiK>80&&srsiK<srsiD){signals.push(['info','SRSI','StochRSI turning down inside overbought ('+srsiK.toFixed(0)+')'])}
   score+=srsiPts;
 
   // Chaikin Money Flow — is volume actually flowing in or out?
   const cmfArr=cmf(highs,lows,prices,vols,20);
   const cmfV=cmfArr[last]!=null?cmfArr[last]:0;
   let cmfSig='neutral',cmfPts=0;
-  if(cmfV>0.1){cmfSig='buy';cmfPts=1;signals.push(['buy','CMF','Chaikin Money Flow +'+cmfV.toFixed(2)+' — sustained accumulation, money flowing in'])}
-  else if(cmfV<-0.1){cmfSig='sell';cmfPts=-1;signals.push(['sell','CMF','Chaikin Money Flow '+cmfV.toFixed(2)+' — sustained distribution, money flowing out'])}
+  if(cmfV>0.1){cmfSig='buy';cmfPts=1;signals.push(['buy','CMF','Chaikin Money Flow +'+cmfV.toFixed(2)+' — closes near the highs, on volume'])}
+  else if(cmfV<-0.1){cmfSig='sell';cmfPts=-1;signals.push(['sell','CMF','Chaikin Money Flow '+cmfV.toFixed(2)+' — closes near the lows, on volume'])}
   else if(cmfV>0){cmfSig='buy';cmfPts=.3}
   else if(cmfV<0){cmfSig='sell';cmfPts=-.3}
   score+=cmfPts;
@@ -2067,9 +2089,9 @@ function analyze(d){
   let sqSig='neutral',sqPts=0;
   if(sqPrevOn&&!sqOn){
     sqPts=sqMom>0?1.5:-1.5;sqSig=sqMom>0?'buy':'sell';
-    signals.push([sqSig,'SQUEEZE','Volatility squeeze RELEASED '+(sqMom>0?'upward':'downward')+' — expansion move in progress']);
+    signals.push([sqSig,'SQUEEZE','Volatility squeeze RELEASED '+(sqMom>0?'upward':'downward')+'']);
   }else if(sqOn){
-    signals.push([sqMom>0?'buy':'sell','SQUEEZE','Bollinger inside Keltner — compression building, breakout pending (momentum leans '+(sqMom>0?'up':'down')+')']);
+    signals.push(['info','SQUEEZE','Bollinger inside Keltner — volatility is compressed (momentum leans '+(sqMom>0?'up':'down')+')']);
   }
   score+=sqPts;
 
@@ -2077,9 +2099,8 @@ function analyze(d){
   const don=donchian(highs,lows,20);
   let donchSig='neutral',donPts=0;
   if(don.up[last]!=null){
-    if(price>don.up[last]){donchSig='buy';donPts=1.5;signals.push(['buy','DONCH','Close above the prior 20-bar high — turtle-style breakout'])}
-    else if(price<don.lo[last]){donchSig='sell';donPts=-1.5;signals.push(['sell','DONCH','Close below the prior 20-bar low — breakdown'])}
-    else donchSig=price>don.mid[last]?'buy':'sell';
+    if(price>don.up[last]){donchSig='buy';donPts=1.5;signals.push(['buy','DONCH','Price above the prior 20-candle high'+(cl<last?' — counts if this candle closes there':'')])}
+    else if(price<don.lo[last]){donchSig='sell';donPts=-1.5;signals.push(['sell','DONCH','Price below the prior 20-candle low'+(cl<last?' — counts if this candle closes there':'')])}
   }
   score+=donPts;
 
@@ -2096,8 +2117,8 @@ function analyze(d){
   const chopArr=choppiness(highs,lows,prices,14);
   const chopV=chopArr[last]!=null?chopArr[last]:50;
 
-  // Candlestick patterns on the live bar — only when we have real OHLC
-  const pats=(d.opens&&highs[last]!==lows[last])?candlePatterns(d.opens,highs,lows,prices):[];
+  // Candlestick patterns on the last CLOSED candle — an open candle's shape means nothing yet. Needs real OHLC.
+  const cz=a=>a.slice(0,cl+1), pats=(d.opens&&highs[cl]!==lows[cl])?candlePatterns(cz(d.opens),cz(highs),cz(lows),cz(prices)):[];
   let patPts=0;
   pats.forEach(pt=>{
     if(pt.type==='bullish'){patPts+=0.75;signals.push(['buy','CANDLE',pt.name+' — '+pt.desc])}
@@ -2109,14 +2130,13 @@ function analyze(d){
   score+=patPts;
 
   // key levels for the Key Levels panel
-  const piv=pivotPoints(highs,lows,prices);
   const fib=fibLevels(highs,lows,120);
 
   // ===== REGIME (ADX + Choppiness) — context for the cards and for stop widths =====
   let regime='trending';
   if(adxV<20||(adxV<25&&chopV>61.8)){
     regime='ranging';
-    signals.push(['sell','REGIME','ADX '+adxV.toFixed(0)+' + CHOP '+chopV.toFixed(0)+' — ranging market: trend reads are less reliable here']);
+    signals.push(['info','REGIME','ADX '+adxV.toFixed(0)+' + CHOP '+chopV.toFixed(0)+' — ranging market: trend reads are less reliable here']);
   }else if(adxV>=25){
     regime='strong';
     if(chopV<38.2)signals.push([plusDI>minusDI?'buy':'sell','REGIME','ADX '+adxV.toFixed(0)+' + CHOP '+chopV.toFixed(0)+' — clean, directional market']);
@@ -2124,6 +2144,9 @@ function analyze(d){
 
   // ===== VERDICT — Signal Core v3 (see coreRead): daily-horizon trend consensus + entry timing =====
   const core=coreRead(d);
+  // pivots: the previous DAY's high/low/close on intraday charts (the standard), else the previous closed candle
+  const dayRaw=core.mode==='daily'&&d.anchor&&d.anchor.raw?d.anchor.raw:null, pivDay=!!dayRaw||!d.tfKey||d.tfKey==='day';
+  const piv=dayRaw?pivotPoints(dayRaw.highs,dayRaw.lows,dayRaw.prices,closedIndex(dayRaw,'day')):pivotPoints(highs,lows,prices,cl);
   const composite=core.composite;
   score=+(composite*10).toFixed(2);
   verdict=core.verdict;
@@ -2146,18 +2169,19 @@ function analyze(d){
   const contrib=core.votes.map((v,k)=>({k:CORE_VOTES[k],pts:v,why:v>0?'bullish':v<0?'bearish':'neutral'}));
   const regimeMult=1;
 
-  // ===== PAST SIGNAL HISTORY (real Supertrend flip points = where buy/sell fired) =====
+  // ===== PAST SIGNALS — where this signal itself said BUY or SELL (closed candles). Intraday, a new dip counts again after 5 candles. =====
   const history=[];
-  if(str&&str.dir){
-    const D=str.dir;
-    for(let i=1;i<D.length;i++){
-      if(D[i]!==D[i-1])history.push({i, verdict: D[i]===1?'buy':'sell', price:prices[i]});
-    }
-  }
+  {let pc=null,pd=0,lb=-99;
+  core.calls.forEach((c,i)=>{
+    if(!c)return;
+    if(c.call==='buy'){if(pc!=='buy'&&(!core.intraday||i-lb>5))history.push({i,verdict:'buy',price:prices[i]});lb=i;}
+    else if(c.call==='sell'&&pd>=0)history.push({i,verdict:'sell',price:prices[i]});
+    pc=c.call;if(c.call==='sell'){pd=-1;lb=-99;}else if(c.dir>=0)pd=0;
+  });}
 
 
   return{r,e12,e21,e26,e50,b,rsiV,price,rsiSig,emaSig,bollSig,volSig,volRatio,
-    avgVol,curVol,verdict,score,conf:conf2,signals,contrib,regimeMult,
+    avgVol,curVol,volFrac,volClosed:vi!==last,rsiLab,bollLab,stochLab,srsiLab,pivDay,verdict,score,conf:conf2,signals,contrib,regimeMult,
     rocArr,rocV,rocSig,ts,vel,acc,tsSig,mac,hist,macdSig,st,stK,stD,stochSig,
     leadScore,leadVerdict,levels,divs,history,core,htf:core.mode==='daily'?{tf:'day',dir:core.dir}:null,
     adxV,plusDI,minusDI,adxSig,adxSeries:adxR.series,
@@ -2229,6 +2253,7 @@ function render(d,tf){
     pEl.classList.add(a.price>prevP?'flash-up':'flash-down');
     setTimeout(()=>pEl.classList.remove('flash-up','flash-down'),900);
   }
+  a.tf=tf;a.market=d.market||'crypto';a.nextAt=d.times&&a.core.closed<d.prices.length-1?candleEnd(d.times[d.prices.length-1],tf,d):null;
   document.getElementById('assetName').textContent=current.name+' · Signal Terminal';
   document.getElementById('logo').textContent=current.symbol.slice(0,1);
 
@@ -2239,16 +2264,17 @@ function render(d,tf){
   const htfBadge=a.htf?`<span class="htf-badge ${a.htf.dir===1?'up':a.htf.dir===-1?'down':''}" title="Trend of the daily candles — on intraday charts the direction comes from here">DAY ${a.htf.dir===1?'▲ up':a.htf.dir===-1?'▼ down':'◆ mixed'}</span>`:'';
 
   // gauge color split
-  const buyPct=Math.max(0,Math.min(100,50+a.score/18*50));
+  const buyPct=Math.max(0,Math.min(100,50+a.core.net/7*50));   // same seven votes as the number above it
   const sellPct=100-buyPct;
   const tmg=a.core.timing;
-  const leadText={pullback:'GOOD ENTRY',extended:'WAIT',neutral:'NEUTRAL',oversold:'OVERSOLD',overbought:'OVERBOUGHT',none:'—'}[tmg];
-  const leadSub={pullback:`Chart is stretched <b>against</b> the ${a.core.dir>0?'uptrend':'downtrend'} — a pullback. In the backtest this was the better entry zone (next 5 candles went the trend's way about 54% of the time).`,
-    extended:a.core.intraday?`Chart is stretched <b>in the trend's direction</b>. On intraday charts, entries here were right only about 46% of the time — wait for a pullback.`:`Stretched in the trend's direction. On daily candles strong trends often stay stretched, so this is a caution, not a reversal call.`,
-    neutral:`No stretch — price is mid-range within the trend.`,
-    oversold:`Oversold, but there is no clear trend to lean on — bounces here are unreliable.`,
+  const leadText={pullback:a.core.dir>0?'DIP':'BOUNCE',extended:'STRETCHED',neutral:'MID-RANGE',oversold:'OVERSOLD',overbought:'OVERBOUGHT',none:'—'}[tmg];
+  const on=a.market==='crypto'?'':' on crypto';
+  const leadSub={pullback:a.core.intraday?`The chart is stretched <b>against</b> the daily ${a.core.dir>0?'uptrend':'downtrend'}. This was the only entry timing that beat chance${on} (right 53–55% of the time).`:`Stretched against the ${a.core.dir>0?'uptrend':'downtrend'}. Rare on this timeframe, so there is no reliable record for it.`,
+    extended:a.core.intraday?`The chart is stretched <b>in the trend's direction</b>. Entries here were right only 45–49% of the time${on}.`:`Stretched in the trend's direction. Strong trends often stay stretched, so this is not a reversal call.`,
+    neutral:a.core.intraday?`Not stretched either way. Entries here were a coin flip${on} (49–50% right).`:`Not stretched either way.`,
+    oversold:`Oversold, but there is no clear trend to lean on.`,
     overbought:`Overbought, but there is no clear trend to lean on.`,
-    none:`No clear trend and no stretch — nothing to time.`}[tmg];
+    none:`No clear trend and no stretch, so nothing to time.`}[tmg];
 
   let html=`
   <div class="verdict ${vClass}">
@@ -2256,11 +2282,12 @@ function render(d,tf){
       <div>
         <div class="v-label">${tfName} · Trend Signal</div>
         <div class="v-signal ${vClass}">${vText}${htfBadge}</div>
-        <div class="v-meta">Score ${a.score>0?'+':''}${a.score.toFixed(1)} · ${a.conf}% conviction · ${a.signals.length} active triggers</div>
+        <div class="v-act">${verdictAction(a)}</div>
+        <div class="v-meta">${verdictMeta(a)}</div>
       </div>
       <div class="gauge">
         <div class="gauge-num ${vClass}">${a.conf}%</div>
-        <div class="v-label">strength</div>
+        <div class="v-label">trend strength</div>
         <div class="gauge-bar">
           <i style="width:${sellPct}%;background:var(--sell);opacity:.5"></i>
           <i style="width:${buyPct}%;background:var(--buy);opacity:.5"></i>
@@ -2281,7 +2308,7 @@ function render(d,tf){
     <div class="lead-sig ${a.leadVerdict}">${leadText}</div>
   </div>
 
-  ${(current.mode==='cex'&&!current.yahoo)?`<div class="bot-follow"><button class="ctool on" onclick="window.aryxBotFollow&&aryxBotFollow(current.binance||(current.symbol+'USDT'),current.symbol,activeTf)">🤖 Auto-trade this signal</button><span>Paper wallet in the Auto-Bot tab follows this coin's ${({'15m':'15m','1h':'1h','4h':'4h'})[activeTf]||'daily'} signal automatically — no real funds.</span></div>`:''}
+  ${(current.mode==='cex'&&!current.yahoo)?`<div class="bot-follow"><button class="ctool on" onclick="window.aryxBotFollow&&aryxBotFollow(current.binance||(current.symbol+'USDT'),current.symbol,activeTf)">🤖 Auto-trade this signal</button><span>Paper wallet in the Auto-Bot tab trades this coin's daily trend${({'15m':' on 15m candles','1h':' on 1h candles','4h':' on 4h candles'})[activeTf]||''} automatically — no real funds.</span></div>`:''}
   ${(current.mode==='cex'&&!current.yahoo&&window.aryxAlertHtml)?aryxAlertHtml():''}
   ${renderTrack(a)}
 
@@ -2292,22 +2319,22 @@ function render(d,tf){
   ${renderSpeed(a)}
 
   <div class="grid4">
-    ${card('RSI-14',a.rsiV.toFixed(1),a.rsiSig,rsiDesc(a.rsiV),a.rsiV,0,100,30,70)}
-    ${card('Bollinger',(a.bandPos*100).toFixed(0)+'%',a.bollSig,'Position within ±2σ band. Lower=cheap, upper=rich.',a.bandPos*100,0,100,10,90)}
+    ${card('RSI-14',a.rsiV.toFixed(1),a.rsiSig,rsiDesc(a.rsiV),a.rsiV,0,100,30,70,a.rsiLab,rec(a,'rsi'))}
+    ${card('Bollinger',(a.bandPos*100).toFixed(0)+'%',a.bollSig,'Position within the ±2σ band: 0% = lower band, 100% = upper band.',a.bandPos*100,0,100,10,90,a.bollLab,rec(a,'boll'))}
     ${cardEMAstack(a)}
-    ${cardVol('Volume',a.volSig,a.volRatio)}
+    ${cardVol(a)}
   </div>
 
   <div class="grid4">
-    ${card('ROC-9',(a.rocV>0?'+':'')+a.rocV.toFixed(2)+'%',a.rocSig,'Raw price velocity over 9 periods. Near-zero lag.',a.rocV,-15,15,-5,5)}
-    ${card('Stochastic',a.stK.toFixed(0),a.stochSig,'Fast %K. Reacts at extremes quicker than RSI.',a.stK,0,100,20,80)}
+    ${card('ROC-9',(a.rocV>0?'+':'')+a.rocV.toFixed(2)+'%',a.rocSig,'Price change over the last 9 candles.',a.rocV,-15,15,-5,5,'',rec(a,'roc'))}
+    ${card('Stochastic',a.stK.toFixed(0),a.stochSig,'%K: where price sits in the 14-candle range. One of the three entry-timing gauges.',a.stK,0,100,20,80,a.stochLab,rec(a,'stoch'))}
     ${cardMACD(a)}
     ${cardSpeedStat(a)}
   </div>
 
   <div class="grid4">
     ${cardADX(a)}
-    ${card('+DI / −DI',a.plusDI.toFixed(0)+' / '+a.minusDI.toFixed(0),a.plusDI>a.minusDI?'buy':'sell','Directional movement. +DI>−DI = buyers control.',a.plusDI,0,50,0,50)}
+    ${card('+DI / −DI',a.plusDI.toFixed(0)+' / '+a.minusDI.toFixed(0),a.plusDI>a.minusDI?'buy':'sell','Directional movement: +DI above −DI means up-moves are larger.',a.plusDI,0,50,0,50,'',rec(a,'di'))}
     ${cardOBV(a)}
     ${cardConfluence(a)}
   </div>
@@ -2315,12 +2342,12 @@ function render(d,tf){
   <div class="hi-acc-label">★ Trend, volume &amp; regime context</div>
   <div class="grid4">
     ${cardSuper(a)}
-    ${card('MFI-14',a.mfiV!=null?a.mfiV.toFixed(0):'—',a.mfiSig,'Volume-weighted RSI. Above 50 = money flowing in (one of the seven trend votes); ≤20 / ≥80 = stretched.',a.mfiV||50,0,100,20,80)}
+    ${card('MFI-14',a.mfiV!=null?a.mfiV.toFixed(0):'—',a.mfiSig,'Volume-weighted RSI. Above 50 = money flowing in (one of the seven trend votes).',a.mfiV!=null?a.mfiV:50,0,100,20,80,'',rec(a,'mfi'))}
     ${cardRegime(a)}
-    ${cardConfluence(a)}
+    ${cardStretch(a)}
   </div>
 
-  <div class="hi-acc-label">◆ Pro pack — reversal triggers · money flow · breakout & volatility state</div>
+  <div class="hi-acc-label">◆ More readings — money flow · breakout · volatility</div>
   <div class="grid4">
     ${cardSRSI(a)}
     ${cardCMF(a)}
@@ -2335,15 +2362,15 @@ function render(d,tf){
   </div>`;
 
   html+=renderChart(d,a,tf);
-  html+=renderOsc('ADX — Trend Strength',a.adxSeries,[[20,'#f0b429','weak/ranging'],[25,'#00e08a','strong trend']],'adx','ADX above 25 = strong trend (trade with it). Below 20 = choppy/ranging (mean-reversion only, avoid breakouts).');
-  html+=renderOsc('MFI — Money Flow (volume-weighted RSI)',a.mfiArr,[[20,'#00e08a','oversold'],[80,'#ff3d5e','overbought']],'mfi','Like RSI but weighted by volume, so it reflects real buying/selling pressure. Extremes (≤20, ≥80) are higher-conviction than plain RSI.');
-  html+=renderOsc('StochRSI — %K (fast reversal trigger)',a.srsi.k,[[20,'#00e08a','oversold'],[80,'#ff3d5e','overbought']],'srsi','Stochastic applied to RSI — the fastest oversold/overbought gauge in the stack. The scored entries are crosses OUT of the extreme zones, not merely touching them.');
-  html+=renderOsc('CMF — Chaikin Money Flow',a.cmfArr,[[0.1,'#00e08a','accumulation'],[-0.1,'#ff3d5e','distribution']],'cmf','Where each close sits within its bar, weighted by volume, over 20 bars. Sustained readings beyond ±0.10 show real money flowing in or out — harder to fake than price alone.');
-  html+=renderOsc('Choppiness Index — regime quality',a.chopArr,[[61.8,'#f0b429','choppy'],[38.2,'#00e08a','trending']],'chop','Above 61.8 the market is churning sideways (fade extremes, distrust breakouts). Below 38.2 it is moving cleanly in one direction (trust trend signals). Combined with ADX for the regime filter.');
-  html+=renderOsc('OBV — Volume Flow',a.obvArr,[],'obv','Cumulative volume flow. Rising = accumulation (buying pressure). When OBV diverges from price, the volume is telling the real story before price catches up.');
+  html+=renderOsc('ADX — Trend Strength',a.adxSeries,[[20,'#f0b429','weak/ranging'],[25,'#00e08a','strong trend']],'adx','ADX measures how strong a trend is, not its direction. Above 25 = strong, below 20 = weak or sideways.');
+  html+=renderOsc('MFI — Money Flow (volume-weighted RSI)',a.mfiArr,[[20,'#00e08a','oversold'],[80,'#ff3d5e','overbought']],'mfi','RSI weighted by volume. Above 50 is one of the seven trend votes. Trading its extremes (≤20, ≥80) as reversals lost money on daily candles.');
+  html+=renderOsc('StochRSI — %K',a.srsi.k,[[20,'#00e08a','oversold'],[80,'#ff3d5e','overbought']],'srsi','Stochastic applied to RSI. Very fast and noisy: no reliable edge on its own on any timeframe tested.');
+  html+=renderOsc('CMF — Chaikin Money Flow',a.cmfArr,[[0.1,'#00e08a','accumulation'],[-0.1,'#ff3d5e','distribution']],'cmf','Where each close sits within its bar, weighted by volume, over 20 bars. Beyond ±0.05 it counts as one of the seven trend votes.');
+  html+=renderOsc('Choppiness Index — regime quality',a.chopArr,[[61.8,'#f0b429','choppy'],[38.2,'#00e08a','trending']],'chop','Above 61.8 the market is moving sideways; below 38.2 it is moving in one direction. Context only, not a signal.');
+  html+=renderOsc('OBV — Volume Flow',a.obvArr,[],'obv','Cumulative volume: added on up candles, subtracted on down candles. Gaps between OBV and price did not predict reversals in testing.');
 
   // log
-  html+=`<div class="signal-log"><div class="log-h">▸ Active Signal Triggers</div>`;
+  html+=`<div class="signal-log"><div class="log-h">▸ What each indicator says now</div>`;
   if(a.signals.length===0)html+=`<div class="log-row"><span class="log-txt">No strong triggers — market is balanced / ranging.</span></div>`;
   a.signals.forEach(s=>{
     html+=`<div class="log-row">
@@ -2353,11 +2380,10 @@ function render(d,tf){
     </div>`;
   });
   (a.divs||[]).forEach(dv=>{
-    const tag=dv.type==='bullish'?'buy':'sell';
     html+=`<div class="log-row">
-      <span class="log-tag ${tag}">${tag.toUpperCase()}</span>
+      <span class="log-tag info">INFO</span>
       <span class="log-ind">DIVERG</span>
-      <span class="log-txt">${dv.label} ${dv.type} divergence — price ${dv.kind==='hh-lh'?'higher high':'lower low'} but ${dv.label} ${dv.kind==='hh-lh'?'lower high (momentum fading)':'higher low (selling exhausting)'}. Marked on chart.</span>
+      <span class="log-txt">${dv.label} ${dv.type} divergence — price ${dv.kind==='hh-lh'?'higher high':'lower low'} but ${dv.label} ${dv.kind==='hh-lh'?'lower high':'higher low'}. Marked on chart. ${tf==='day'?'Trading these on daily candles lost money on average.':'Too small an edge to beat fees in testing.'}</span>
     </div>`;
   });
   html+=`</div>`;
@@ -2375,35 +2401,82 @@ function renderTrack(a){
   const mv=v=>v==null?'—':(v>=0?'+':'')+(v*100).toFixed(2)+'%';
   const col=v=>v==null?'':v>0.02?'up':v<-0.02?'down':'';
   const chips=c.votes.map((v,k)=>`<span class="core-v ${v>0?'buy':v<0?'sell':''}">${v>0?'▲':v<0?'▼':'·'} ${CORE_VOTES[k]}</span>`).join('');
-  const src=c.mode==='daily'?'the <b>daily candles</b> (this is an intraday chart — its own fast signals had no edge in testing)':c.mode==='chart-fallback'?'this chart (no daily history available for this asset — treat as low reliability)':'this chart';
+  const src=c.mode==='daily'?'the <b>daily candles</b> (this is an intraday chart, and its own fast trend signals had no edge in testing)':c.mode==='chart-fallback'?'this chart (no daily history available for this asset — treat as low reliability)':'this chart';
   const tr=!t||!t.n?`<div class="lab-sub">Not enough history on this chart to measure the signal yet.</div>`:`
     <div class="lab-grid">
       <div class="lab-m"><span>BUY calls · next ${t.h} candles</span><b class="${t.buy.avg>0?'up':t.buy.avg<0?'down':''}">${pct(t.buy.acc)}</b><small>right · avg move ${mv(t.buy.avg)} · ${t.buy.n} calls</small></div>
       <div class="lab-m"><span>SELL calls · next ${t.h} candles</span><b class="${t.sell.avg>0?'up':t.sell.avg<0?'down':''}">${pct(t.sell.acc)}</b><small>right · avg move ${mv(t.sell.avg)} · ${t.sell.n} calls</small></div>
       <div class="lab-m"><span>All calls vs chance</span><b class="${col(t.edge)}">${t.edge==null?'—':(t.edge>=0?'+':'')+(t.edge*100).toFixed(1)+' pts'}</b><small>${pct(t.acc)} right vs a coin flip with the same buy/sell mix</small></div>
-      ${c.intraday?`<div class="lab-m"><span>Pullback entries</span><b class="${t.pull.acc>0.52?'up':t.pull.acc<0.48?'down':''}">${pct(t.pull.acc)}</b><small>right · ${t.pull.n} calls</small></div>`:`<div class="lab-m"><span>Price rose anyway</span><b>${pct(t.baseUp)}</b><small>of all ${t.h}-candle windows on this chart</small></div>`}
+      ${c.intraday?`<div class="lab-m"><span>Dips and bounces</span><b class="${t.pull.acc>0.52?'up':t.pull.acc<0.48?'down':''}">${pct(t.pull.acc)}</b><small>right · ${t.pull.n} calls</small></div>`:`<div class="lab-m"><span>Price rose anyway</span><b>${pct(t.baseUp)}</b><small>of all ${t.h}-candle windows on this chart</small></div>`}
     </div>`;
   return `<div class="lab-card">
     <div class="lab-top"><div><div class="lab-h">🎯 How this signal is built — and how it has done on this chart</div>
       <div class="lab-sub">Direction comes from a consensus of seven trend votes read from ${src}: <b>${c.net>0?'+':''}${c.net} of 7</b> (needs ±4 for a call).</div></div></div>
     <div class="core-votes">${chips}</div>
     ${tr}
-    <div class="lab-note">Measured on the ${t?t.bars:0} candles loaded here, so samples are small and overlap. In a wider test (12 major coins, up to 8 years of real candles) this trend read was right only about half the time candle-to-candle — its edge is staying with big moves and out of big drops (long-only it roughly halved the worst drawdown of buy-and-hold on daily candles). It is not a prediction of the next candle, and no indicator tested was.</div>
+    ${scorecard(a)}
+    <div class="lab-note">The boxes above are measured on the ${t?t.bars:0} candles loaded here, so samples are small and overlap. In the wide test on crypto (77 coins including ones that collapsed, daily candles 2018–2026) following this signal made about +${LEVEL_STATS.day.sig}% a year, but nearly all of it came in rising markets: ${LEVEL_STATS.day.yr[2025]}% in 2025 and ${LEVEL_STATS.day.yr[2026]}% in 2026, when just holding the same coins lost 60% and 49%. On daily candles it is right only about half the time. Of everything tried there, including machine learning, nothing reliably did better.</div>
   </div>`;
 }
-function rsiDesc(v){if(v<30)return'Oversold (<30) — stretched down; used for entry timing, not direction';if(v>70)return'Overbought (>70) — stretched up; used for entry timing, not direction';return'Not stretched (30–70)';}
+// Every measured reading for this timeframe, best first
+function scorecard(a){
+  const T=a.market==='crypto'&&typeof IND_RECORD!=='undefined'&&IND_RECORD.ind[a.tf];if(!T)return '';
+  const N={ema:'EMA 12 vs 26',ema50:'Price vs EMA 50',super:'Supertrend',vwap:'VWAP-20',mfi:'MFI above 50',di:'+DI vs −DI',adx:'ADX > 25',roc:'ROC-9',cmf:'Chaikin money flow',obv:'OBV flow',macd:'MACD histogram',psar:'Parabolic SAR',speed:'Trend speed',donch:'20-candle breakout',sqz:'Squeeze release',vol:'Volume surge',pat:'Candle patterns',rsi:'RSI 30/70',stoch:'Stochastic 20/80',boll:'Bollinger touch',srsi:'StochRSI turn'};
+  const o={works:0,thin:1,none:2,loses:3},rows=Object.keys(T).sort((x,y)=>o[T[x][4]]-o[T[y][4]]||T[y][3]-T[x][3]).map(k=>{const r=T[k],g=REC_TAG[r[4]];
+    return `<tr><td>${N[k]||k}</td><td>${r[1].toFixed(1)}%</td><td>${r[2].toFixed(1)}%</td><td>${pc2(r[3])}</td><td><b class="${g[0]}">${g[1]}</b></td></tr>`;}).join('');
+  return `<details class="scard"${scardOpen?' open':''} ontoggle="scardOpen=this.open"><summary>Which indicators to trust on ${a.tf==='day'?'daily':a.tf} candles</summary>
+    <div class="scard-w"><table><thead><tr><th>Reading</th><th>Right</th><th>Chance</th><th>Avg move</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="lab-note">Over the next 5 candles, before fees. ${IND_RECORD.span[a.tf]}. RSI, Stochastic, Bollinger and StochRSI are scored as reversal calls (oversold = buy); the rest as trend calls.</div></details>`;
+}
+let scardOpen=false;
+function rsiDesc(v){if(v<30)return'Oversold (<30): stretched down. Used for entry timing, not direction.';if(v>70)return'Overbought (>70): stretched up. Used for entry timing, not direction.';return'Not stretched (30–70).';}
 
-function card(name,val,sig,desc,v,min,max,loZ,hiZ){
+// ---------- measured record of each reading (js/indicator-record.js) ----------
+const REC_TAG={works:['ok','Made money'],thin:['mid','Often right, gains too small for fees'],loses:['bad','Lost money'],none:['','No reliable edge']};
+const REC_REV={rsi:1,stoch:1,boll:1,srsi:1};   // scored as reversal calls (oversold = buy)
+const pc2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%';
+function rec(a,key){
+  if(a.market!=='crypto')return '<div class="rec">Measured on crypto only, not on this market</div>';
+  const t=typeof IND_RECORD!=='undefined'&&IND_RECORD.ind[a.tf],r=t&&t[key];
+  if(!r)return `<div class="rec">Not measured on ${a.tf==='week'?'weekly':a.tf==='month'?'monthly':'these'} candles</div>`;
+  const g=REC_TAG[r[4]];
+  return `<div class="rec" title="${r[0].toLocaleString()} past readings · ${IND_RECORD.span[a.tf]} · next 5 candles, before fees"><b class="${g[0]}">${REC_REV[key]?'As a reversal signal':'Traded alone'}: ${g[1][0].toLowerCase()+g[1].slice(1)}</b><span>right ${r[1].toFixed(0)}% · chance ${r[2].toFixed(0)}% · avg ${pc2(r[3])}</span></div>`;
+}
+// What to do, in one sentence
+function verdictAction(a){
+  const c=a.core,X=c.timing==='extended';
+  if(!c.dir)return 'No clear trend. Don\'t buy; if you still hold from an earlier BUY, this is where the signal exits.';
+  if(a.market==='stock'&&!c.intraday&&c.dir<0)return 'Downtrend. On stocks this SELL has been a poor call: prices rose on average afterwards.';
+  if(!c.intraday)return c.dir>0?'Uptrend. Buy or keep holding until a close below the EXIT line.':'Downtrend. Stay in cash, or sell if you still hold.';
+  const w=c.mode==='daily'?'Daily uptrend':'Uptrend',q=c.mode==='daily'?'Daily downtrend':'Downtrend';
+  if(c.dir>0)return a.verdict==='buy'?`${w}, and this chart has dipped. This is the entry to look for.`:X?`${w}, but price has already run up here. Keep holding; wait for a dip to buy.`:`${w}. Keep holding if you own it; to buy, wait for a dip on this chart.`;
+  return X?`${q}, so not a buy. Price has already dropped hard here, and selling at this point was right only 45–47% of the time${a.market==='crypto'?'':' on crypto'}.`:`${q}. Stay in cash, or sell if you still hold.`;
+}
+function verdictMeta(a){
+  const c=a.core,t=ms=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),out=[];
+  const R=typeof IND_RECORD!=='undefined'&&IND_RECORD.calls[a.tf],k=a.verdict==='buy'||a.verdict==='sell'?a.verdict:null;
+  if(a.market==='stock'&&typeof IND_RECORD!=='undefined'){const S=IND_RECORD.stock,r=k&&a.tf==='day'?S[k]:null;
+    out.push(`<b>This signal was built for crypto and has no edge on stocks.</b> ${r?`${k.toUpperCase()} calls were right ${r.right.toFixed(0)}% of the time over the next 5 days; stocks rose after ${S.any.toFixed(0)}% of all days anyway. `:''}Following it made ${S.sig}% a year against ${S.hold}% for just holding, with a smaller worst drop (${S.sigDD}% vs ${S.holdDD}%). ${S.n} US stocks and ETFs, ${S.span}.`);}
+  else if(a.market!=='crypto')out.push('This signal was measured on crypto, not on this market.');
+  else if(R&&k&&c.mode!=='chart-fallback'){const r=R[k];
+    out.push(`<b>${k.toUpperCase()} calls on ${a.tf==='day'?'daily':a.tf} charts:</b> right ${r.right.toFixed(0)}% of the time over the next 5 candles, average ${pc2(r.avg)} (${IND_RECORD.span[a.tf]})`+
+      (a.tf==='day'?(k==='buy'?'. A few big winners pay for many small losers.':'.'):r.avg<0.2?'. Smaller than typical fees (about 0.2%), so use it for timing, not as a trade by itself.':'.'));}
+  const P=c.preview,vt={buy:'BUY',sell:'SELL',neutral:'HOLD'};
+  if(P&&P.changes)out.push(`⏳ If the open ${c.mode==='daily'&&c.intraday?'candles':'candle'} closed at this price, the call would be <b>${vt[P.call]}</b> (${P.net>0?'+':''}${P.net} of 7). Not final: 16–27% of new daily calls seen before the close were gone by the close.`);
+  out.push(`Trend ${c.net>0?'+':''}${c.net} of 7${c.closedAt?' · read at the close of '+t(c.closedAt):''}${a.nextAt?' · next read '+t(a.nextAt):''}`);
+  return out.join('<br>');
+}
+function card(name,val,sig,desc,v,min,max,loZ,hiZ,lab,recHtml){
   const pct=Math.max(0,Math.min(100,(v-min)/(max-min)*100));
   return `<div class="card">
-    <div class="card-h"><span class="card-name">${name}</span><span class="pill ${sig}">${sig}</span></div>
+    <div class="card-h"><span class="card-name">${name}</span><span class="pill ${sig}">${lab||sig}</span></div>
     <div class="card-val">${val}</div>
     <div class="mini-bar">
       <i style="left:0;width:${loZ/(max-min)*100}%;background:rgba(0,224,138,.25)"></i>
       <i style="left:${hiZ/(max-min)*100}%;right:0;width:${100-hiZ/(max-min)*100}%;background:rgba(255,61,94,.25)"></i>
       <span class="mini-mark" style="left:${pct}%"></span>
     </div>
-    <div class="card-desc">${desc}</div>
+    <div class="card-desc">${desc}</div>${recHtml||''}
   </div>`;
 }
 function cardEMA(name,sig,e12,e26){
@@ -2432,14 +2505,15 @@ function cardEMAstack(a){
       ${row('EMA 26',e26,'#f0b429')}
       ${row('EMA 50',e50,'#ff8a3d')}
     </div>
-    <div class="card-desc">When all align (price&gt;12&gt;21&gt;26&gt;50) the trend is strong and clean. Mixed = chop or a turning point.</div>
+    <div class="card-desc">All four in order (price&gt;12&gt;21&gt;26&gt;50) = a clean trend. The record below is for EMA 12 vs 26.</div>${rec(a,'ema')}
   </div>`;
 }
-function cardVol(name,sig,ratio){
+function cardVol(a){
+  const sig=a.volSig,ratio=a.volRatio,none=!(a.avgVol>0);
   return `<div class="card">
-    <div class="card-h"><span class="card-name">${name}</span><span class="pill ${sig}">${sig}</span></div>
-    <div class="card-val">${ratio.toFixed(2)}×</div>
-    <div class="card-desc">Current vs 20-period average. ${ratio>1.3?'Elevated participation confirming the move.':ratio<0.7?'Thin volume — weak conviction.':'Normal participation.'}</div>
+    <div class="card-h"><span class="card-name">Volume</span><span class="pill ${sig}">${sig}</span></div>
+    <div class="card-val">${none?'—':ratio.toFixed(2)+'×'}</div>
+    <div class="card-desc">${none?'No volume data for this asset.':`${a.volClosed?'Last closed candle':a.volFrac<1?'This candle at its current pace':'Last candle'} vs the 20 before it. ${ratio>1.3?'Busier than usual.':ratio<0.7?'Quieter than usual.':'Normal.'}`}</div>${rec(a,'vol')}
   </div>`;
 }
 
@@ -2461,24 +2535,24 @@ function renderWhy(a,vClass,vText){
     </div>`;
   }).join('');
   const src=c.mode==='daily'?'daily candles':c.mode==='chart-fallback'?'this chart (no daily history)':'this chart';
-  const tm={pullback:'pullback — stretched against the trend (better entry zone)',extended:c.intraday?'extended — stretched with the trend (call is to wait)':'extended — stretched with the trend (caution only on daily)',neutral:'neutral',oversold:'oversold, no trend',overbought:'overbought, no trend',none:'—'}[c.timing];
+  const tm={pullback:c.dir>0?'dip in an uptrend':'bounce in a downtrend',extended:'already stretched in the trend\'s direction',neutral:c.intraday&&c.dir>0?'mid-range (wait for a dip)':'mid-range',oversold:'oversold, no trend',overbought:'overbought, no trend',none:'—'}[c.timing];
   return `
-    <div class="why-head">Seven trend-following votes, each <b class="buy">+1</b>, 0 or <b class="sell">−1</b>, read from <b>${src}</b>. These are the rules that held up in the backtest; oscillators like RSI and Stochastic are used for entry timing only, not direction.</div>
+    <div class="why-head">Seven trend-following votes, each <b class="buy">+1</b>, 0 or <b class="sell">−1</b>, read from <b>${src}</b>. Read on closed candles only. RSI, Stochastic and Bollinger are used for entry timing, not direction.</div>
     <div class="why-list">${rows}</div>
     <div class="why-math">
       <div class="why-mrow"><span>Net trend votes</span><b>${c.net>0?'+':''}${c.net} of 7</b></div>
-      <div class="why-mrow"><span>Needed for a call</span><b>≥ +4 BUY · ≤ −4 SELL · else HOLD</b></div>
+      <div class="why-mrow"><span>Needed for a call</span><b>${c.intraday?'≥ +4 and a dip: BUY · ≤ −4: SELL · else HOLD':'≥ +4 BUY · ≤ −4 SELL · else HOLD'}</b></div>
       <div class="why-mrow"><span>Entry timing on this chart</span><b>${tm}</b></div>
-      <div class="why-mrow total"><span>→ Result</span><b class="${vClass}">${vText} @ ${a.conf}%</b></div>
+      <div class="why-mrow total"><span>→ Result</span><b class="${vClass}">${vText}</b></div>
     </div>
     <div class="why-plain">${whyPlain(a,vText)}</div>`;
 }
 function whyPlain(a,vText){
   const c=a.core,where=c.mode==='daily'?'daily':'chart';
   if(!c.dir)return `<b>Plain English:</b> only ${Math.abs(c.net)} net of the 7 ${where} trend votes agree, short of the 4 needed — there is no clear trend, so the call is HOLD.`;
-  const side=c.dir>0?'uptrend':'downtrend';
-  if(a.verdict==='neutral')return `<b>Plain English:</b> the ${where} trend is ${c.dir>0?'up':'down'} (${c.net>0?'+':''}${c.net} of 7), but this chart is already stretched in that direction. On intraday charts entries like this were wrong more often than right, so the call is HOLD until price pulls back.`;
-  return `<b>Plain English:</b> the call is <b class="${a.verdict}">${vText}</b> because ${Math.abs(c.net)} net of the 7 ${where} trend votes point ${c.dir>0?'up':'down'} — a ${side}.${c.timing==='pullback'?' The chart is also pulled back against that trend, which has been the better entry zone.':''} Expect it to be wrong on many individual candles; the edge is in staying with the trend.`;
+  const side=c.dir>0?'an uptrend':'a downtrend';
+  if(a.verdict==='neutral')return `<b>Plain English:</b> the ${where} trend is ${c.dir>0?'up':'down'} (${c.net>0?'+':''}${c.net} of 7), ${c.timing==='extended'?'but this chart is already stretched in that direction. Entries like this were wrong more often than right':'but this chart is mid-range, where buying was a coin flip'}, so the call is HOLD${c.dir>0?' until price dips':''}.`;
+  return `<b>Plain English:</b> the call is <b class="${a.verdict}">${vText}</b> because ${Math.abs(c.net)} net of the 7 ${where} trend votes point ${c.dir>0?'up':'down'} — ${side}.${c.intraday&&c.timing==='pullback'?` This chart is also stretched against that trend (a ${c.dir>0?'dip':'bounce'}), the one entry timing that beat chance.`:''} Expect it to be wrong on many individual candles; the edge is in staying with the trend.`;
 }
 
 // Spot (default) = buy and sell what you own, so a SELL has no stop or target: the trade is cash.
@@ -2562,7 +2636,7 @@ function renderLevels(a){
   }
   const isShort=L.dir==='short', S=L.stats, side=isShort?'SELL':'BUY';
   const state=L.active?(isShort?'SHORT — signal is SELL':'LONG — signal is BUY')
-    :(isShort?'Downtrend, but the signal is HOLD (wait for a bounce) — levels for a short':'Uptrend, but the signal is HOLD (stretched — wait for a pullback) — levels for a long');
+    :(isShort?'Downtrend, but price has already dropped hard — levels if you hold a short':(a.core.timing==='extended'?'Uptrend, but price has already run up — levels if you hold a long':'Uptrend, waiting for a dip — levels if you hold a long'));
   const exitTxt=L.exit!=null
     ? (L.exitNow?`⚠ price is past this line — a ${L.where} here ends the signal`:`signal ends on a ${L.where} ${isShort?'above':'below'}`)
     : L.exitBeyond?(L.exitNow?`the trend call ends at the next ${L.where} wherever price closes`:`more than ${isShort?'60% above':'50% below'} — the trend is very strong`):'—';
@@ -2574,12 +2648,13 @@ function renderLevels(a){
     `<span class="lvl-mark entry" style="bottom:${Math.min(90,Math.max(4,pos(L.entry)))}%">now ${num(L.entry)}</span>`;
   const tRows=L.tps?L.tps.slice().reverse().map((t,j)=>row('T'+(3-j),'tp',t.v,`reached by ${t.odds}% of past ${side} signals (${t.atr}×ATR)`,t.pct,t.odds+'%')).join(''):
     row('TARGETS','tp',null,'not measured on '+tfn+' charts',null,'');
+  const tf0=L.tf;
   const research=S&&TS?`
     <div class="bt-strip">
-      <span class="bt-h">📊 Measured on ${S.n.toLocaleString()} past ${tfn} ${side} signals (11 major coins, ${TS.span}, 0.1% fees):</span>
+      <span class="bt-h">📊 Measured on ${S.n.toLocaleString()} past ${tfn} ${side} signals (${TS.coins} coins, ${TS.span}, 0.1% fees${a.market!=='crypto'?'; crypto only, not this market':''}):</span>
       <span class="bt-item">right ${S.win}% of the time — winners are much bigger than losers</span>
-      ${TS.sig!=null&&!isShort?`<span class="bt-item buy">exit on the signal: +${TS.sig}%/yr</span><span class="bt-item sell">sell everything at Target 2 instead: ${TS.tp>=0?'+':''}${TS.tp}%/yr</span>`:''}
-      <span class="bt-foot">Tighter, trailing and chart-structure stops all did worse than the signal's own exit. Yearly returns are for buying (long); the reach odds for shorts were measured the same way. Past results don't guarantee future ones.</span>
+      ${TS.sig!=null&&!isShort?`<span class="bt-item ${TS.sig>=0?'buy':'sell'}">exit on the signal: ${TS.sig>=0?'+':'−'}${Math.abs(TS.sig)}%/yr</span><span class="bt-item sell">sell everything at Target 2 instead: ${TS.tp>=0?'+':'−'}${Math.abs(TS.tp)}%/yr</span><span class="bt-item">recent years: ${TS.yr[2025]}% in 2025, ${TS.yr[2026]}% in 2026</span>`:''}
+      <span class="bt-foot">${tf0==='15m'?'<b>On 15m charts these trades lost money after fees.</b> ':''}Tighter, trailing and chart-structure stops all did worse than the signal's own exit. Yearly returns are for buying (long); the reach odds for shorts were measured the same way. Past results don't guarantee future ones.</span>
     </div>`:`<div class="bt-strip"><span class="bt-h">📊 Stops and targets were tested on 15m–daily charts; on ${tfn} charts only the exit line and safety stop apply.</span></div>`;
   return `<div class="levels-card">
     ${head('🎯 Take-Profit & Stop-Loss — measured, not guessed',`${state}. The stop is the signal's own exit line plus a wide safety stop; targets show how far past ${side} signals actually ran. ATR ${L.atrPct.toFixed(2)}% per ${tfn} candle.`)}
@@ -2606,11 +2681,11 @@ function renderLevels(a){
 // ---------- PRO PACK cards ----------
 function cardSRSI(a){
   const k=a.srsiK;
-  const zone=k<20?'Oversold — reversal-up watch.':k>80?'Overbought — reversal-down watch.':'Mid-range.';
+  const zone=k<20?'Stretched down.':k>80?'Stretched up.':'Not stretched.';
   return `<div class="card">
-    <div class="card-h"><span class="card-name">StochRSI</span><span class="pill ${a.srsiSig}">${a.srsiSig}</span></div>
+    <div class="card-h"><span class="card-name">StochRSI</span><span class="pill ${a.srsiSig}">${a.srsiLab}</span></div>
     <div class="card-val">${k.toFixed(0)}<span style="font-size:12px;color:var(--dim)"> / D ${a.srsiD.toFixed(0)}</span></div>
-    <div class="card-desc">Stochastic of RSI — fastest OB/OS trigger here. ${zone} Scored on crosses out of the <20 / >80 zones.</div>
+    <div class="card-desc">Stochastic applied to RSI. ${zone}</div>${rec(a,'srsi')}
   </div>`;
 }
 function cardCMF(a){
@@ -2619,7 +2694,7 @@ function cardCMF(a){
   return `<div class="card">
     <div class="card-h"><span class="card-name">CMF-20</span><span class="pill ${a.cmfSig}">${a.cmfSig}</span></div>
     <div class="card-val">${v>0?'+':''}${v.toFixed(3)}</div>
-    <div class="card-desc">Chaikin Money Flow: close-in-range × volume. ${t} ±0.10 are the conviction thresholds.</div>
+    <div class="card-desc">Chaikin Money Flow: close-in-range × volume. ${t}</div>${rec(a,'cmf')}
   </div>`;
 }
 function cardPSAR(a){
@@ -2627,7 +2702,7 @@ function cardPSAR(a){
   return `<div class="card" style="border-color:${up?'rgba(0,224,138,.4)':'rgba(255,61,94,.4)'}">
     <div class="card-h"><span class="card-name">Parabolic SAR</span><span class="pill ${a.psarSig}">${a.psarSig}</span></div>
     <div class="card-val">${up?'▲ long':'▼ short'}</div>
-    <div class="card-desc">Trailing stop-and-reverse at ${num(a.psVal)} — ${up?'below price, trend up; a break of it flips the read.':'above price, trend down; reclaiming it flips the read.'}</div>
+    <div class="card-desc">Trailing stop-and-reverse at ${num(a.psVal)} — ${up?'below price, trend up; a break of it flips the read.':'above price, trend down; reclaiming it flips the read.'}</div>${rec(a,'psar')}
   </div>`;
 }
 function cardSqueeze(a){
@@ -2636,7 +2711,7 @@ function cardSqueeze(a){
   return `<div class="card" style="border-color:${on?'rgba(240,180,41,.55)':'var(--line)'}">
     <div class="card-h"><span class="card-name">Vol Squeeze</span><span class="pill ${on?'neutral':a.sqSig!=='neutral'?a.sqSig:(a.sqMom>0?'buy':'sell')}">${on?'ON':'off'}</span></div>
     <div class="card-val">${on?'⏳ armed':'released'}</div>
-    <div class="card-desc">${on?'Bollinger inside Keltner — volatility compressed, a directional expansion usually follows. Momentum leans '+lean+'.':'No compression. Fresh releases fire a scored breakout signal in the release direction.'}</div>
+    <div class="card-desc">${on?'Bollinger inside Keltner: volatility is compressed. Momentum leans '+lean+'.':'No compression. Momentum points '+lean+'.'} The record is for the candle where a squeeze ends.</div>${rec(a,'sqz')}
   </div>`;
 }
 function cardDonchian(a){
@@ -2645,17 +2720,17 @@ function cardDonchian(a){
   return `<div class="card">
     <div class="card-h"><span class="card-name">Donchian-20</span><span class="pill ${a.donchSig}">${a.donchSig}</span></div>
     <div class="card-val" style="font-size:18px">${brk}</div>
-    <div class="card-desc">Prior 20-bar channel: ${lov!=null?num(lov):'—'} → ${upv!=null?num(upv):'—'}. Turtle-style: a close beyond either edge is a scored breakout.</div>
+    <div class="card-desc">Prior 20-bar channel: ${lov!=null?num(lov):'—'} → ${upv!=null?num(upv):'—'}. A close beyond either edge is a breakout.</div>${rec(a,'donch')}
   </div>`;
 }
 function cardChop(a){
   const v=a.chopV;
   const state=v>61.8?'Choppy / ranging':v<38.2?'Clean trend':'Transitional';
-  const sig=v>61.8?'neutral':v<38.2?'buy':'neutral';
+  const sig='neutral';
   return `<div class="card" style="border-color:${v>61.8?'rgba(240,180,41,.5)':v<38.2?'rgba(0,224,138,.4)':'var(--line)'}">
     <div class="card-h"><span class="card-name">Choppiness</span><span class="pill ${sig}">${v>61.8?'range':v<38.2?'trend':'mixed'}</span></div>
     <div class="card-val">${v.toFixed(0)}</div>
-    <div class="card-desc">${state}. >61.8 = sideways churn (distrust breakouts); <38.2 = directional (trust trend signals). Feeds the regime filter with ADX.</div>
+    <div class="card-desc">${state}. Above 61.8 = sideways; below 38.2 = moving in one direction. It says nothing about which direction.</div>
   </div>`;
 }
 function cardVWAP(a){
@@ -2664,7 +2739,7 @@ function cardVWAP(a){
   return `<div class="card">
     <div class="card-h"><span class="card-name">VWAP-20</span><span class="pill ${a.vwapSig}">${a.vwapSig}</span></div>
     <div class="card-val">${num(a.vwV)}</div>
-    <div class="card-desc">Rolling volume-weighted average price. Price is ${dist>=0?'+':''}${dist.toFixed(2)}% ${above?'above (premium — buyers in control; VWAP acts as support).':'below (discount — sellers in control; VWAP acts as resistance).'}</div>
+    <div class="card-desc">Rolling volume-weighted average price. Price is ${dist>=0?'+':''}${dist.toFixed(2)}% ${above?'above':'below'} it. One-day VWAP on exchanges resets daily; this one rolls over 20 candles.</div>${rec(a,'vwap')}
   </div>`;
 }
 function cardPattern(a){
@@ -2672,14 +2747,14 @@ function cardPattern(a){
   if(!pats.length)return `<div class="card">
     <div class="card-h"><span class="card-name">Candle Pattern</span><span class="pill neutral">none</span></div>
     <div class="card-val" style="font-size:18px">no setup</div>
-    <div class="card-desc">Live bar shows no engulfing / hammer / shooting-star / doji. Patterns score highest at Bollinger extremes.</div>
+    <div class="card-desc">The last closed candle is not an engulfing, hammer, shooting star or doji.</div>${rec(a,'pat')}
   </div>`;
   const main=pats[0];
   const sig=main.type==='bullish'?'buy':main.type==='bearish'?'sell':'neutral';
   return `<div class="card" style="border-color:${sig==='buy'?'rgba(0,224,138,.4)':sig==='sell'?'rgba(255,61,94,.4)':'rgba(240,180,41,.4)'}">
     <div class="card-h"><span class="card-name">Candle Pattern</span><span class="pill ${sig}">${sig}</span></div>
     <div class="card-val" style="font-size:17px">${main.name}</div>
-    <div class="card-desc">${main.desc}.${pats.length>1?' Also: '+pats.slice(1).map(x=>x.name).join(', ')+'.':''} Weight ×1.5 at band extremes.</div>
+    <div class="card-desc">${main.desc}.${pats.length>1?' Also: '+pats.slice(1).map(x=>x.name).join(', ')+'.':''} Read on the last closed candle.</div>${rec(a,'pat')}
   </div>`;
 }
 
@@ -2717,7 +2792,7 @@ function renderKeyLevels(a){
     <div class="levels-h">
       <div>
         <div class="chart-title">🧱 Key Levels — pivots · fibonacci · channel · vwap</div>
-        <div class="lvl-note">Where price is statistically likely to react. ★ = nearest resistance (${nearRes?num(nearRes[1]):'—'}) and nearest support (${nearSup?num(nearSup[1]):'—'}). Confluence of two+ levels at one price = strongest zone.</div>
+        <div class="lvl-note">Reference levels many traders watch. ★ = nearest above (${nearRes?num(nearRes[1]):'—'}) and below (${nearSup?num(nearSup[1]):'—'}). Pivots come from ${a.pivDay?'the previous day':'the previous candle'}. They have not been tested as signals.</div>
       </div>
       <div class="lvl-entry">
         <div class="v-label">current</div>
@@ -2749,16 +2824,16 @@ function cardMACD(a){
   return `<div class="card">
     <div class="card-h"><span class="card-name">MACD Hist</span><span class="pill ${a.macdSig}">${a.macdSig}</span></div>
     <div class="card-val">${h>0?'+':''}${h.toFixed(3)}</div>
-    <div class="card-desc">Histogram ${dir}. ${h>0?'Above zero — bullish momentum.':'Below zero — bearish momentum.'} The histogram turns before the line cross.</div>
+    <div class="card-desc">Histogram ${dir}. ${h>0?'Above zero — bullish momentum.':'Below zero — bearish momentum.'} </div>${rec(a,'macd')}
   </div>`;
 }
 function cardSpeedStat(a){
   const sig=a.tsSig;
   const accTxt=a.acc>0?'accelerating':'decelerating';
   return `<div class="card" style="border-color:${sig==='buy'?'rgba(0,224,138,.4)':sig==='sell'?'rgba(255,61,94,.4)':'var(--line)'}">
-    <div class="card-h"><span class="card-name">Trend Speed</span><span class="pill ${sig}">${sig==='neutral'?'turn?':sig}</span></div>
+    <div class="card-h"><span class="card-name">Trend Speed</span><span class="pill ${sig}">${sig==='neutral'?'slowing':sig}</span></div>
     <div class="card-val">${a.vel>0?'+':''}${a.vel.toFixed(2)}%</div>
-    <div class="card-desc">Velocity of Hull MA (near-zero lag), ${accTxt}. Acceleration ${a.acc>0?'+':''}${a.acc.toFixed(3)} — the earliest reversal hint.</div>
+    <div class="card-desc">Slope of the Hull MA, ${accTxt} (${a.acc>0?'+':''}${a.acc.toFixed(3)}).</div>${rec(a,'speed')}
   </div>`;
 }
 function cardADX(a){
@@ -2766,7 +2841,7 @@ function cardADX(a){
   return `<div class="card">
     <div class="card-h"><span class="card-name">ADX-14</span><span class="pill ${a.adxSig}">${a.adxSig==='neutral'?'range':a.adxSig}</span></div>
     <div class="card-val">${a.adxV.toFixed(0)}</div>
-    <div class="card-desc">${strength} trend. ${a.adxV>=25?'Trend trades favored.':'Ranging — prefer mean-reversion, avoid breakouts.'}</div>
+    <div class="card-desc">${strength} trend. ${a.adxV>=25?'Direction comes from +DI vs −DI.':'No strong trend by this measure.'}</div>${rec(a,'adx')}
   </div>`;
 }
 function cardOBV(a){
@@ -2775,19 +2850,28 @@ function cardOBV(a){
   return `<div class="card">
     <div class="card-h"><span class="card-name">OBV Flow</span><span class="pill ${a.obvSig}">${a.obvSig}</span></div>
     <div class="card-val">${rising?'↑ Accum':'↓ Distrib'}</div>
-    <div class="card-desc">Volume flow over last 10 bars is ${rising?'rising — buyers accumulating.':'falling — sellers distributing.'}</div>
+    <div class="card-desc">Volume flow over last 10 bars is ${rising?'rising.':'falling.'}</div>${rec(a,'obv')}
   </div>`;
 }
+// Trend readings only. Stretch gauges (RSI, Stochastic, Bollinger) measure something else and are not counted here.
 function cardConfluence(a){
-  // count how many of the major signals agree with the verdict
-  const sigs=[a.rsiSig,a.emaSig,a.bollSig,a.volSig,a.tsSig,a.macdSig,a.stochSig,a.adxSig,a.obvSig,a.superSig,a.mfiSig,a.srsiSig,a.cmfSig,a.psarSig,a.donchSig,a.vwapSig];
+  const L=x=>x[x.length-1],sgn=v=>v>0?'buy':v<0?'sell':'neutral';
+  const sigs=[a.emaSig,sgn(a.price-L(a.e50)),a.superSig,sgn(a.plusDI-a.minusDI),a.vwapSig,a.mfiSig,a.cmfSig,a.obvSig,a.macdSig,a.psarSig,a.rocSig];
   const buys=sigs.filter(s=>s==='buy').length, sells=sigs.filter(s=>s==='sell').length;
-  const dom=buys>=sells?'buy':'sell';
-  const pct=Math.round(Math.max(buys,sells)/sigs.length*100);
+  const dom=buys>sells?'buy':sells>buys?'sell':'neutral';
   return `<div class="card" style="border-color:rgba(153,69,255,.4)">
-    <div class="card-h"><span class="card-name">Confluence</span><span class="pill ${dom}">${buys}↑ ${sells}↓</span></div>
-    <div class="card-val">${pct}%</div>
-    <div class="card-desc">${Math.max(buys,sells)} of ${sigs.length} indicators agree (${dom==='buy'?'bullish':'bearish'}). Higher = stronger consensus.</div>
+    <div class="card-h"><span class="card-name">Trend agreement</span><span class="pill ${dom}">${buys}↑ ${sells}↓</span></div>
+    <div class="card-val">${Math.max(buys,sells)} of ${sigs.length}</div>
+    <div class="card-desc">Trend readings pointing ${dom==='neutral'?'each way':dom==='buy'?'up':'down'} right now. They overlap a lot, so 11 of 11 is not eleven separate confirmations.</div>
+  </div>`;
+}
+// The three entry-timing gauges behind DIP / STRETCHED, on the last closed candle
+function cardStretch(a){
+  const s=a.core.stretch,R=typeof IND_RECORD!=='undefined'&&IND_RECORD.calls[a.tf];
+  return `<div class="card">
+    <div class="card-h"><span class="card-name">Stretch</span><span class="pill neutral">${s<0?'stretched down':s>0?'stretched up':'none'}</span></div>
+    <div class="card-val" style="font-size:18px">${s<0?'▼ low':s>0?'▲ high':'mid-range'}</div>
+    <div class="card-desc">Two of three gauges (RSI, Stochastic, Bollinger) must agree. ${a.core.intraday&&R&&a.market==='crypto'?`Stretched down while the daily trend is up was right ${R.buy.right.toFixed(0)}% of the time here.`:'Used for entry timing on the 15m, 1h and 4h charts.'}</div>
   </div>`;
 }
 function cardSuper(a){
@@ -2795,17 +2879,17 @@ function cardSuper(a){
   return `<div class="card" style="border-color:${up?'rgba(0,224,138,.5)':'rgba(255,61,94,.5)'}">
     <div class="card-h"><span class="card-name">Supertrend</span><span class="pill ${a.superSig}">${a.superSig}</span></div>
     <div class="card-val">${up?'▲ UP':'▼ DOWN'}</div>
-    <div class="card-desc">ATR trend follower (10,3). Flips mark trend changes; line sits at ${num(a.stLine)}. Useful as a trailing stop — on its own it was a weak signal in testing.</div>
+    <div class="card-desc">ATR trend follower (10,3). Flips mark trend changes; line sits at ${num(a.stLine)}. </div>${rec(a,'super')}
   </div>`;
 }
 function cardRegime(a){
   const r=a.regime;
-  const sig=r==='ranging'?'neutral':r==='strong'?'buy':'neutral';
+  const sig='neutral';
   const txt=r==='strong'?'Strong trend':r==='ranging'?'Ranging':'Trending';
   return `<div class="card" style="border-color:${r==='ranging'?'rgba(240,180,41,.5)':'rgba(0,224,138,.35)'}">
     <div class="card-h"><span class="card-name">Regime (ADX)</span><span class="pill ${sig}">${r==='ranging'?'range':'trend'}</span></div>
     <div class="card-val" style="font-size:18px">${txt}</div>
-    <div class="card-desc">${r==='ranging'?'ADX<20 — choppy; trend reads are less reliable here.':r==='strong'?'ADX≥25 — a directional market.':'ADX 20–25 — a trend may be building.'}</div>
+    <div class="card-desc">${r==='ranging'?'ADX<20 — no strong trend by this measure.':r==='strong'?'ADX≥25 — a directional market.':'ADX 20–25 — a trend may be building.'}</div>
   </div>`;
 }
 
@@ -3023,7 +3107,7 @@ function renderChart(d,a,tf){
       levelLines;
   }
 
-  // ===== PAST SIGNAL MARKERS: where BUY/SELL actually fired (Supertrend flips) =====
+  // ===== PAST SIGNAL MARKERS: where this signal itself said BUY / SELL (closed candles) =====
   let sigMarks='';
   if(a.history&&a.history.length){
     a.history.forEach(h=>{
@@ -3033,7 +3117,7 @@ function renderChart(d,a,tf){
       const isBuy=h.verdict==='buy';
       const col=isBuy?'#00e08a':'#ff3d5e';
       const yy=y(px);
-      const ty=isBuy?yy+15:yy-15;
+      const ty=isBuy?(useCandles&&Lo[i]?y(Lo[i]):yy)+13:(useCandles&&Hi[i]?y(Hi[i]):yy)-13;   // outside the candle, so it never hides behind it
       const tri=isBuy
         ? `${x(i)},${ty-6} ${x(i)-5},${ty+4} ${x(i)+5},${ty+4}`
         : `${x(i)},${ty+6} ${x(i)-5},${ty-4} ${x(i)+5},${ty-4}`;
@@ -3095,7 +3179,7 @@ function renderChart(d,a,tf){
       <button class="ctool" onclick="chartPan(-1)">◀</button>
       <button class="ctool" onclick="chartPan(1)">▶</button>
       <button class="ctool" onclick="chartReset()">⟲</button>
-      <span class="ctool-info">${count} bars · ${zoomPct}% · drag/scroll · ${(a.divs||[]).length} divergence${(a.divs||[]).length===1?'':'s'}${showLevels?' · ▬ entry/SL/TP · ▲▼ past signals':''}</span>
+      <span class="ctool-info">${count} bars · ${zoomPct}% · drag/scroll · ${(a.divs||[]).length} divergence${(a.divs||[]).length===1?'':'s'}${showLevels?' · ▬ entry/SL/TP':''} · ▲ BUY ▼ SELL calls</span>
     </div>
     <svg id="mainChart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:360px;cursor:crosshair;touch-action:none">
       ${T.boll?`<path d="${bandFill}" fill="rgba(20,241,149,.07)"/>
@@ -3414,7 +3498,7 @@ async function refreshWatch(){
       // alert on verdict flip
       if(alertsOn&&prev&&prev.verdict&&prev.verdict!==sig.verdict){
         notify(`${it.name||it.symbol}: ${prev.verdict.toUpperCase()} → ${sig.verdict.toUpperCase()}`,
-          `Daily signal flipped at ${num(sig.price)} (${sig.conf}% conviction)`);
+          `Daily signal flipped at ${num(sig.price)} (trend strength ${sig.conf}%)`);
       }
     }catch(e){/* skip a coin that fails */}
     await new Promise(r=>setTimeout(r,1200)); // gentle on rate limits
@@ -4933,6 +5017,7 @@ function aryxBackToLanding(){
   function hasCore(){ return typeof coreRead==='function' && typeof coreSeries==='function' && typeof buildAnchor==='function'; }
   // One rule, live and in the backtest: BUY → buy · stay in while the trend consensus is still up
   // (incl. "extended" = wait-for-pullback on intraday) · trend no longer up (HOLD/SELL) → sell to cash. Long-only.
+  // (The Terminal's intraday BUY waits for a dip; the bot does not: in testing, waiting missed about 30% of trends and earned less.)
   function coreTarget(dir, buyNow){ return dir<=0 ? 'flat' : buyNow ? 'long' : null; }
   function corePlan(c, day, tf){
     // decisions for every closed candle; the engine's inputs are causal, so one pass = a bar-by-bar replay
@@ -4951,7 +5036,7 @@ function aryxBackToLanding(){
   }
   function sigText(s){
     if(!s) return '';
-    return (s.v==='buy'?'BUY':s.v==='sell'?'SELL':'HOLD')+' · trend '+(s.net>0?'+':'')+s.net+'/7'+(s.timing&&s.timing!=='none'?' · '+s.timing:'');
+    return (s.v==='buy'?'BUY':s.v==='sell'?'SELL':s.dir>0?'UPTREND':'HOLD')+' · trend '+(s.net>0?'+':'')+s.net+'/7'+(s.timing&&s.timing!=='none'?' · '+s.timing:'');
   }
 
   // ---- exits: price levels fixed at entry ----
@@ -5120,13 +5205,13 @@ function aryxBackToLanding(){
         '<div class="bs-exit">'+esc(exitsLine())+'</div>'+rec;
       return;
     }
-    var act='';
+    var act='', go=s?(s.go!=null?s.go:s.v==='buy'):false;
     if(!s){ act=st.running?'Reading the signal…':'Press Start and the bot will follow this signal automatically.'; }
     else if(st.pos && s.dir>0) act='🟢 Holding — the trend is still up'+(s.timing==='extended'&&st.tf!=='day'?' (extended: no new buys, but no reason to sell)':'');
     else if(st.pos) act='Selling — the trend is no longer up';
-    else if(s.v==='buy' && st.cool) act='⏸ Stopped out — waiting for a fresh pullback before buying again';
-    else if(s.v==='buy') act=st.running?'Buying on this signal':'BUY signal — press Start to let the bot take it';
-    else if(s.dir>0) act='⏳ Uptrend but extended — waiting for a pullback to buy';
+    else if(go && st.cool) act='⏸ Stopped out — waiting for a fresh dip before buying again';
+    else if(go) act=st.running?'Buying: the daily trend is up':'Uptrend — press Start to let the bot buy';
+    else if(s.dir>0) act='⏳ Uptrend, but price has already run up — waiting for it to cool before buying';
     else if(s.dir<0) act='💵 In cash — downtrend (SELL). Long-only bot: no shorting';
     else act='💵 In cash — no clear trend (HOLD)';
     var line='';
@@ -5135,12 +5220,12 @@ function aryxBackToLanding(){
       line = s.dir>0 ? '<div class="bs-exit">🚪 Exit line: sells on a daily close below <b>'+px(s.line)+'</b> ('+pct(dist)+' from here) — the close where the trend drops under +4 of 7. It moves every candle.</div>'
         : '<div class="bs-exit">🔔 Buy line: the trend turns up on a daily close above <b>'+px(s.line)+'</b> ('+pct(dist)+' from here)'+(st.tf==='day'?'.':', then the bot buys on the next '+TFLBL[st.tf]+' candle that isn\'t stretched.')+'</div>';
     }
-    var vt=s?(s.v==='buy'?'BUY':s.v==='sell'?'SELL':'HOLD'):'—', vc=s?s.v:'neutral';
+    var vt=s?(s.v==='buy'?'BUY':s.v==='sell'?'SELL':s.dir>0?'UPTREND':'HOLD'):'—', vc=s?(s.dir>0?'buy':s.v):'neutral';
     el.innerHTML='<div class="bs-h"><span class="bs-lbl">Terminal signal · '+esc(where)+'</span><span class="bs-v '+vc+'">'+vt+'</span></div>'+
-      (s?'<div class="bs-meta">'+(s.mode==='daily'?'Daily':'Chart')+' trend consensus '+(s.net>0?'+':'')+s.net+' of 7 · timing: '+s.timing+' · '+s.conf+'% conviction · read on the last closed candle ('+new Date(s.bar).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+')</div>':'')+
+      (s?'<div class="bs-meta">'+(s.mode==='daily'?'Daily':'Chart')+' trend consensus '+(s.net>0?'+':'')+s.net+' of 7 · timing: '+s.timing+' · '+'read on the last closed candle ('+new Date(s.bar).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+')</div>':'')+
       '<div class="bs-act">'+act+'</div>'+line+
       '<div class="bs-exit">'+esc(exitsLine())+'</div>'+
-      '<div class="bs-rule">Rule: buy when the Terminal says <b>BUY</b> · hold while the trend consensus stays up (+4 of 7 or better) · sell to cash when it turns HOLD/SELL. In testing, that exit beat every fixed stop and take-profit: losers averaged about −5% while winners ran +20–35%. The safety stop only catches crashes between closes.'+(st.tf==='day'?'':' <b>Daily</b> had the strongest record; intraday calls were weaker.')+'</div>'+rec;
+      '<div class="bs-rule">Rule: buy when the daily trend is up'+(st.tf==='day'?'':' and price isn\'t stretched. The Terminal\'s '+TFLBL[st.tf]+' BUY also waits for a dip; the bot doesn\'t, because waiting missed about 30% of trends')+' · hold while the trend consensus stays up (+4 of 7 or better) · sell to cash when it turns HOLD/SELL. In testing, that exit beat every fixed stop and take-profit: about 3 in 10 trades win, and the winners are much bigger than the losers. The safety stop only catches crashes between closes.'+(st.tf==='day'?'':' <b>Daily</b> had the strongest record; intraday calls were weaker.')+'</div>'+rec;
   }
   function render(){
     var eq=equity(), base=st.start||START, ret=(eq/base-1)*100;
@@ -5179,14 +5264,15 @@ function aryxBackToLanding(){
         if(!hasCore()){ setStatus('Terminal engine not loaded — reload the page.'); return; }
         c.tfKey=tf; if(day) c.anchor=buildAnchor(day);
         var core=coreRead(c);
-        s=st.sig={ v:core.verdict, dir:core.dir, net:core.net, timing:core.timing, conf:core.conf, mode:core.mode, bar:lastBar, line:null };
+        s=st.sig={ v:core.verdict, dir:core.dir, net:core.net, timing:core.timing, conf:core.conf, mode:core.mode, bar:lastBar, line:null,
+          go:core.dir>0 && !(core.intraday && core.timing==='extended') };
         // where the trend call flips on the next daily close (exit line when up, buy line otherwise)
         if(typeof coreCrossPrice==='function'){
           try{ var src=tf==='day' ? d : day, ck=src ? sym+'|'+src.times[src.times.length-1]+'|'+Math.round(Math.log(price)/0.002) : '';
             if(ck && lineCache.k===ck) s.line=lineCache.v;
             else if(src){ var cr=coreCrossPrice(src, 864e5, 'up'); s.line=cr && cr.px!=null ? cr.px : null; lineCache={ k:ck, v:s.line }; } }catch(e){}
         }
-        tgt=coreTarget(core.dir, core.verdict==='buy');
+        tgt=coreTarget(core.dir, s.go);
         why='Terminal '+sigText(s)+' · '+TFLBL[tf];
         if(st.cool && core.timing==='pullback' && lastBar!==st.coolBar) st.cool=false;
       } else {
@@ -6492,7 +6578,7 @@ function aryxBackToLanding(){
     var sig=null;
     try{
       var a=analyze({ prices:cl, opens:c.map(function(k){return k[1];}), highs:c.map(function(k){return k[2];}),
-        lows:c.map(function(k){return k[3];}), vols:c.map(function(k){return k[5]||1;}), times:c.map(function(k){return k[0];}) });
+        lows:c.map(function(k){return k[3];}), vols:c.map(function(k){return k[5]||1;}), times:c.map(function(k){return k[0];}), usSession:true });
       sig={ verdict:a.verdict, conf:a.conf, lab:a.lab };
     }catch(e){ sig=null; }
     return { last:last, d1:ago(1), m1:ago(21), m3:ago(63), y1:ago(252), ytd:ytdBase?last/ytdBase-1:null,
@@ -6695,7 +6781,7 @@ function aryxBackToLanding(){
       html('dSignalG', V.gauge(Math.round(pos), [[0,30,G.bad],[30,42,'#ff8c5a'],[42,58,G.warn],[58,70,'#9ed36a'],[70,100,G.ok]], ['SELL','BUY'], 'Signal '+sig.text));
       html('dSignalV', sig.text+'<small> '+sig.conf+'%</small>');
       html('dSignalSym', sig.sym?'· '+sig.sym:'');
-      html('dSignalS', sig.conf+'% conviction · score '+(sig.score>0?'+':'')+(+sig.score).toFixed(1));
+      html('dSignalS', 'trend strength '+sig.conf+'%');
       var sst=sig.verdict==='buy'?'ok':sig.verdict==='sell'?'bad':'warn';
       html('dSignalC', cnt(sst, ICON[sst]+' '+(sig.verdict==='buy'?'bullish':sig.verdict==='sell'?'bearish':'no edge')));
       cls('dSignal', sig.verdict==='buy'?'low':sig.verdict==='sell'?'severe':'elevated');

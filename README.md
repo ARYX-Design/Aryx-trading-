@@ -48,6 +48,7 @@ app.html            Trading dashboard (live chart + indicators)
 css/                styles.css (site) · app.css (dashboard)
 js/                 main.js (landing) · auth.js (auth client) · app.js (dashboard)
                     signal-core.js (Signal Core v3 + trade levels, shared by app.html and the server)
+                    indicator-record.js (how often each indicator was right, measured; shown on the cards)
                     fx.js (€/$ display currency: live EUR/USDT rate + header switch)
 api/                Vercel serverless functions
   init.js           One-time DB setup
@@ -135,8 +136,8 @@ and VWAP on live candles:
   if already pumped. GoPlus holder concentration and LP-lock data adjust the score; concentrated or
   unlocked tokens are marked caution. A ranking of early setups — not a prediction.
 - **🤖 Auto-Bot — trades the Terminal signal** (paper wallet, no real funds) — a virtual wallet (default
-  $10,000, set your own on Reset) that auto-trades Signal Core v3 on real Binance candles: buy on BUY, hold
-  while the trend consensus stays up, sell to cash on HOLD/SELL (long-only), 0.1% fee per side, optional
+  $10,000, set your own on Reset) that auto-trades Signal Core v3 on real Binance candles: buy when the daily trend
+  is up (on 15m/1h/4h, not while price is already stretched), hold while the trend consensus stays up, sell to cash on HOLD/SELL (long-only), 0.1% fee per side, optional
   stop-loss/take-profit, signals read on closed candles only. "🤖 Auto-trade this signal" in the Terminal
   points the bot at the coin and timeframe on screen. The leaderboard replays every strategy on up to 1,000
   candles and compares it with buy-and-hold. Runs in the browser while Aryx is open; state in localStorage.
@@ -176,12 +177,30 @@ and VWAP on live candles:
   - **Direction** = consensus of seven trend votes (EMA 12/26, price vs EMA50, 20-candle momentum, price vs
     20-candle average, 20-candle breakout state, MFI > 50, Chaikin flow); net ≥ 4 of 7 for BUY/SELL. On
     intraday charts the votes are read from the **daily candles** (last closed day).
-  - **Entry timing** = RSI + Stochastic + Bollinger position on the chart: stretched against the trend =
-    "good entry" (≈54% right over the next 5 candles in testing), stretched with it on an intraday chart =
-    HOLD/"wait" (≈46%).
+  - **Entry timing** = RSI + Stochastic + Bollinger position on the chart. On 15m/1h/4h a **BUY is only called on a
+    dip** in a daily uptrend (right 54–55% over the next 5 candles); mid-range (49–50%) and stretched (47–49%) show
+    HOLD. SELL = daily downtrend, unless price is already stretched down.
   - A **track-record card** shows how the same read did on the loaded candles (hit rate, average move,
     edge vs a same-mix coin flip). The Signal Lab's adaptive blend was removed: it did not hold up out of sample.
   - Stochastic now uses true highs/lows; Binance falls back to its public mirror where the main API is refused.
+- **🔬 Indicator accuracy update** (Signal Core v3.1, December 2026)
+  - **Maths checked against TA-Lib / the published definitions** on 30 windows of 500 candles. Fixed: MFI rounding ties
+    (and it voted bullish on assets with no volume), Parabolic SAR on reversal candles, squeeze momentum (wrong sign on
+    19% of candles). Everything checked now matches.
+  - **Calls are read on closed candles only.** Read mid-candle, 16–27% of new daily calls were gone by the close. The
+    verdict card shows what the open candle would change ("if it closed here…") and when the next read is.
+  - **Volume** compares the open candle's pace with the 20 before it (it used to read "quiet" for most of the day).
+    Pivots on intraday charts use the previous day. Candle patterns use the last closed candle. Chart arrows show this
+    signal's own BUY/SELL calls (they used to be Supertrend flips).
+  - **Every card shows its measured record** (`js/indicator-record.js`), and "Which indicators to trust" ranks them per
+    timeframe. Daily: EMA 12/26, EMA 50, Supertrend, VWAP, MFI > 50 and ±DI made money; RSI, Stochastic and Bollinger
+    extremes traded as reversals lost it. On 4h and faster no single indicator beat fees.
+  - **Stocks:** tested on 51 US stocks and ETFs (2007–2026) the same signal made 2.9% a year vs 11.3% for holding, with a
+    smaller worst drop (26% vs 58%). SELL calls were right only 46% of the time. Stock pages say so and no longer show the
+    crypto record.
+  - **Tried and rejected:** 63 other direction rules, a Bitcoin filter and machine learning on 48 rules. None beat the seven
+    votes on years they had not seen, so the direction rule is unchanged. The daily signal is still right only about half the
+    time; its gains came from big trends in rising markets (−16% in 2025, 0% in 2026, vs −60% / −49% for holding).
 - **💧 Liquidity & leverage** (Macro tab) — Fed net liquidity (WALCL − TGA − reverse repo), M2, 10Y
   real yield (FRED), total stablecoin supply (DeFiLlama), BTC funding & open interest (Binance, OKX
   fallback). Liquidity drains and overheated leverage add up to 25 points to the risk score.
