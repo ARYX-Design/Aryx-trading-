@@ -43,6 +43,42 @@ async function createSchema(sql) {
     k text PRIMARY KEY,
     at timestamptz NOT NULL DEFAULT now()
   )`;
+  await createScorecardTables(sql);
 }
 
-module.exports = { createSchema };
+/* The signal scorecard (api/scorecard.js). A signal is written once, when it fires; later only its result is filled in. */
+async function createScorecardTables(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS scorecard_signals (
+    sym text NOT NULL,
+    kind text NOT NULL,
+    tf text NOT NULL,
+    side smallint NOT NULL,
+    at bigint NOT NULL,
+    price double precision NOT NULL,
+    rank int,
+    seen_at timestamptz NOT NULL DEFAULT now(),
+    live boolean NOT NULL,
+    res text NOT NULL DEFAULT 'open',
+    end_at bigint,
+    end_price double precision,
+    ret double precision,
+    ok boolean,
+    PRIMARY KEY (sym, kind, tf, side, at)
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_scorecard_at ON scorecard_signals (at DESC)`;
+  await sql`CREATE TABLE IF NOT EXISTS scorecard_coins (
+    sym text PRIMARY KEY,
+    name text,
+    cg_id text,
+    rank int,
+    active boolean NOT NULL DEFAULT true,
+    state jsonb,
+    checked_at timestamptz
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS scorecard_meta (
+    k text PRIMARY KEY,
+    at timestamptz NOT NULL DEFAULT now()
+  )`;
+}
+
+module.exports = { createSchema, createScorecardTables };

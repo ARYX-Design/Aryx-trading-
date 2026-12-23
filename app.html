@@ -1174,6 +1174,36 @@
     <div id="moverList" class="mover-list"><div class="mover-empty">Tap “scan” to screen the market…</div></div>
   </div>
 
+  <div class="mover-card" id="scoreCard">
+    <div class="mover-h">
+      <div class="chart-title">🎯 Scorecard: were the signals right?</div>
+      <div class="mv-hr"><span id="scStatus" class="mv-status"></span><div class="mv-mode" id="scMode"><button data-v="past" class="is-on">12-month check</button><button data-v="live">Live</button></div></div>
+    </div>
+    <div class="mover-note"><span id="scSay"></span>
+      <details><summary>How it is scored</summary>
+        <p><b>Which coins:</b> the 100 biggest by market cap that trade on Binance. Stablecoins, gold and tokenised stocks are left out. A coin that drops out of the top 100 is still followed until its open signals have a result.</p>
+        <p><b>Live:</b> each signal is saved when it is seen, and its time, price and direction are never changed afterwards. Only signals saved within 24 hours count, because no result can be known before then.</p>
+        <p><b>By chance</b> is how often the same thing happened without a signal: an uptrend starting within 20 days, or a price being higher 24 hours after any other moment in an uptrend. It is the thin white mark on each bar.</p>
+        <p><b>Signals come in bunches.</b> Coins move together, so 100 signals on the same day are closer to one result than to 100. Fees of 0.2% count in Trend; Early and Entry are before fees.</p>
+      </details>
+    </div>
+    <div id="scTiles"></div>
+    <div class="sc-h"><b>The 100 coins</b><span>How many signals were right in the 12-month check. Tap a coin to see its signals.</span></div>
+    <div class="mover-filters">
+      <input id="scFind" class="mv-sel" type="search" placeholder="Find a coin" aria-label="Find a coin" autocomplete="off">
+      <select id="scNow" class="mv-sel" aria-label="Signal now" hidden>
+        <option value="">Any signal now</option><option value="entry">Entry: buy now</option><option value="early">Early signal on</option><option value="up">Trend up</option><option value="down">Trend down</option>
+      </select>
+    </div>
+    <div id="scCoins"></div>
+    <div class="sc-h" id="scListH"><b>Every signal</b><span>Tap one to open its chart.</span></div>
+    <div class="mover-filters">
+      <select id="scKind" class="mv-sel" aria-label="Which signal"><option value="">All signals</option><option value="trend">Trend</option><option value="early">Early</option><option value="entry">Entry</option></select>
+      <select id="scRes" class="mv-sel" aria-label="Result"><option value="">Any result</option><option value="right">Right</option><option value="wrong">Wrong</option><option value="open">Waiting</option></select>
+    </div>
+    <div id="scList"></div>
+  </div>
+
   <div class="bot-card" id="botCard">
     <div class="mover-h">
       <div class="chart-title">🤖 Auto-Bot — trades the Terminal signal</div>
@@ -1384,9 +1414,9 @@
   <div class="footer-brand">aryx_trading</div>
 </div>
 
-<script src="js/signal-core.js?v=3"></script>
+<script src="js/signal-core.js?v=4"></script>
 <script src="js/mover-core.js?v=1"></script>
-<script src="js/indicator-record.js?v=2"></script>
+<script src="js/indicator-record.js?v=3"></script>
 <script>
 // ============================================================
 //  LICENSE GATE  (Ed25519-signed keys, verified locally)
@@ -1920,6 +1950,13 @@ window.aryxOpenStock=function(sym,name){
   current={mode:'cex',id:'stk-'+y.replace(/[^A-Z0-9]/g,''),symbol:y.replace('^',''),name:name||y,yahoo:y};
   secsLeft=REFRESH_SEC; setHeader(); load(activeTf);
   const b=document.querySelector('.atab[data-t="terminal"]'); if(b) b.click();
+};
+// From the Scorecard: open a coin's chart on the timeframe its signal was read on
+window.aryxOpenCoin=function(c,tf){
+  current={mode:'cex',id:c.id||String(c.s).toLowerCase(),symbol:c.s,name:c.n||c.s,binance:c.s+'USDT'};
+  const b=document.querySelector('.atab[data-t="terminal"]'); if(b) b.click();
+  if(tf){document.querySelectorAll('.tf').forEach(x=>x.classList.toggle('active',x.dataset.tf===tf));activeTf=tf;}
+  secsLeft=REFRESH_SEC; setHeader(); load(activeTf);
 };
 async function loadCoins(){
   try{
@@ -2494,6 +2531,7 @@ function signalCards(a){
   const day=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric'}),pc=v=>Math.abs(v)<5e-4?'0.0%':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
   const ago=ms=>{const h=Math.max(0,Math.round((Date.now()-ms)/36e5));return h<1?'just now':h<48?h+'h ago':Math.round(h/24)+' days ago';};
   const line=(lab,v)=>v==null?'':`<div><span>${lab}</span><b>${num(v)} <em>${pc(v/a.price-1)}</em></b></div>`;
+  const yr=x=>crypto&&x?` <span class="s3-y">Top 100 coins, 12 months to Dec 2026: <b>${x[0]}</b>${x[1]!=null?`, by chance ${x[1]}`:''}.</span>`:'';
   const flip=(lab,v)=>nearPx(v,a.price)?line(lab,v):`<div><span>${lab.split(':')[0]}</span><b><em>needs more candles</em></b></div>`;
   const last=(lab,arr)=>arr.length?`<div class="s3-l">${lab} on ${sym}: ${arr.slice(-6).map(x=>x?'<i class="ok">✓</i>':'<i class="no">✗</i>').join(' ')}</div>`:'';
   const chk=(ok,txt)=>`<li class="${ok?'y':''}"><i>${ok?'✓':'○'}</i><span>${txt}</span></li>`;
@@ -2505,7 +2543,7 @@ function signalCards(a){
   const mv=now&&c.dir?a.price/now.price-1:0, runs=T.runs.filter(x=>x.side===sd&&!x.cut&&x.j!=null).map(x=>x.ret*sd>0);
   const tText=c.dir>0?`Up ${since}. Price is ${pc(mv)} from there. ${L.exitNow?'It is now below the exit line, so the next daily close decides.':'If you own it, hold.'}`:c.dir<0?`Down ${since}. Price is ${pc(mv)} from there. Stay out.`:'The trend votes don\'t agree, so there is no side to take.';
   const tRec=slow?'Measured on daily candles only.':stock?`Following it made ${IND_RECORD.stock.sig}% a year on stocks. Holding made ${IND_RECORD.stock.hold}%.`
-    :`${sd>0?`<b>${tr.win} of 100</b> BUY trades won (${tr.per[2]} in 2025–26). Wins averaged +${tr.avgWin}%, losses ${String(tr.avgLoss).replace('-','−')}%.`:`<b>${tr.win} of 100</b> SELL calls ended at a lower price (${tr.per[2]} in 2025–26). Use it to stay out, not to bet on a fall.`}`;
+    :`${sd>0?`<b>${tr.win} of 100</b> BUY trades won (${tr.per[2]} in 2025–26). Wins averaged +${tr.avgWin}%, losses ${String(tr.avgLoss).replace('-','−')}%.`:`<b>${tr.win} of 100</b> SELL calls ended at a lower price (${tr.per[2]} in 2025–26). Use it to stay out, not to bet on a fall.`}${yr(R.year.trend[sd>0?'buy':'sell'])}`;
   const t1=box(c.dir>0?'buy':c.dir<0?'sell':'','Trend signal','Which way?',c.dir>0?'▲ UP':c.dir<0?'▼ DOWN':'NO TREND',tText,
     prices(c.dir>0?(L.exit!=null?line(`Ends: ${where} below`,L.exit):flip('Ends:',null)):c.dir<0?flip(`Ends: ${where} above`,L.exit)+flip(`Turns up: ${where} above`,L.buyAbove):flip(`Turns up: ${where} above`,L.buyAbove)+flip(`Turns down: ${where} below`,L.sellBelow)),
     tRec+last(sd>0?'Last BUY trades':'Last SELL calls',runs));
@@ -2524,7 +2562,7 @@ function signalCards(a){
     const pl=A?line(`Fails: daily close ${up?'below':'above'}`,E.line)+(up?flip(`Confirmed: ${where} above`,L.buyAbove):''):!q.flip?line(`Fast line: daily close ${up?'above':'below'}`,E.line):'';
     const st=R.early.stock[up?'buy':'sell'],n1=stock?st[0]:r.conf,n0=stock?st[1]:r.rnd;
     const rec=`<b>${n1} of 100</b> became ${up?'an uptrend':'a downtrend'} within 20 days${stock?'':` (${r.per[2]} in 2025–26)`}. On any other day: ${n0}.${stock?'':up?` It came about ${r.days} days sooner and ${r.lead}% cheaper. The rest lost ${Math.abs(r.fail)}% on average.`:' A warning only: on average price was flat afterwards.'}${E.btc==null&&crypto?' Bitcoin\'s trend could not be loaded, so expect a little less.':''}`;
-    t2=box(A?(up?'buy':'sell'):'','Early signal','Is it turning?',A?(up?'▲ EARLY BUY':'▼ EARLY SELL'):'WAIT',text,list+prices(pl),rec+last(`Last early ${up?'BUYs':'SELLs'}`,done));
+    t2=box(A?(up?'buy':'sell'):'','Early signal','Is it turning?',A?(up?'▲ EARLY BUY':'▼ EARLY SELL'):'WAIT',text,list+prices(pl),rec+yr(R.year.early[up?'buy':'sell'])+last(`Last early ${up?'BUYs':'SELLs'}`,done));
   }
 
   // 3 · ENTRY
@@ -2542,7 +2580,7 @@ function signalCards(a){
     const lv=up&&!on&&!bOff?line(N.rule==='day'?'On at a daily close below':'Needs a dip to about',N.level):on?line(`Get out: ${where} below`,L.exit):'';
     const rec=!crypto&&!(stock&&N.rule==='day')?'Not measured on this market.':stock?`<b>${R.entry.stock.right} of 100</b> were higher ${h} later. Any other day in an uptrend: ${R.entry.stock.any}. A small edge.`
       :`<b>${r.right} of 100</b> were higher ${h} later (${r.per[2]} in 2025–26), ${pc(r.avg/100)} on average. Any other time in an uptrend: ${r.any}.${N.rule==='4h'?' About 3 in 10 longer uptrends never give one.':a.tf==='15m'?' Read from 1h candles: on 15m candles it did not work.':''}`;
-    t3=box(up&&on&&!L.exitNow?'buy':'','Entry signal','Buy now?',up&&on?(L.exitNow?'▲ BUY, RISKY':'▲ BUY NOW'):up?'WAIT':'OFF',text,prices(lv),rec+last('Last entries',done));
+    t3=box(up&&on&&!L.exitNow?'buy':'','Entry signal','Buy now?',up&&on?(L.exitNow?'▲ BUY, RISKY':'▲ BUY NOW'):up?'WAIT':'OFF',text,prices(lv),rec+yr(R.year.entry[N.rule])+last('Last entries',done));
   }
   return `<div class="s3">${t1}${t2}${t3}</div>`;
 }
@@ -6912,6 +6950,7 @@ function aryxBackToLanding(){
                  document.querySelector('.ca-bar'), document.getElementById('tfbar'),
                  content, document.querySelector('.watch-card')].filter(Boolean),
       movers:   [document.getElementById('moverCard')].filter(Boolean),
+      score:    [document.getElementById('scoreCard')].filter(Boolean),
       bot:      [document.getElementById('botCard')].filter(Boolean),
       stocks:   [document.getElementById('stocksCard')].filter(Boolean),
       macro:    [document.getElementById('macroCard')].filter(Boolean)
@@ -6921,6 +6960,7 @@ function aryxBackToLanding(){
     bar.innerHTML =
       '<button data-t="dashboard" class="atab is-active">🏠 Dashboard</button>' +
       '<button data-t="terminal" class="atab">📈 Terminal</button>' +
+      '<button data-t="score" class="atab">🎯 Scorecard</button>' +
       '<button data-t="movers" class="atab">🚀 Early Movers</button>' +
       '<button data-t="bot" class="atab">🤖 Auto-Bot</button>' +
       '<button data-t="stocks" class="atab">📊 Stocks</button>' +
@@ -6929,7 +6969,7 @@ function aryxBackToLanding(){
     firstEl.parentNode.insertBefore(bar, firstEl);
     function show(t){
       Object.keys(groups).forEach(function(k){
-        groups[k].forEach(function(el){ el.style.display = (k===t) ? '' : 'none'; });
+        groups[k].forEach(function(el){ if(k===t) el.style.removeProperty('display'); else el.style.setProperty('display','none','important'); });   // some parts are styled display:flex!important
       });
       bar.querySelectorAll('.atab').forEach(function(b){ b.classList.toggle('is-active', b.dataset.t===t); });
       try{ var ab=bar.querySelector('.atab.is-active'); if(ab && bar.scrollWidth>bar.clientWidth) bar.scrollLeft=ab.offsetLeft-(bar.clientWidth-ab.offsetWidth)/2; }catch(e){}
@@ -6937,6 +6977,7 @@ function aryxBackToLanding(){
       try{ window.scrollTo({ top:0, behavior:'smooth' }); }catch(e){}
       if(t==='macro' && window.aryxLoadMacro){ setTimeout(window.aryxLoadMacro, 30); } // draw once visible
       if(t==='stocks' && window.aryxLoadStocks){ setTimeout(window.aryxLoadStocks, 30); }
+      if(t==='score' && window.aryxLoadScore){ setTimeout(window.aryxLoadScore, 30); }
     }
     bar.addEventListener('click', function(e){ var b=e.target.closest('.atab'); if(b) show(b.dataset.t); });
     var saved='dashboard'; try{ saved=localStorage.getItem('aryx.tab')||'dashboard'; }catch(e){}
@@ -7412,6 +7453,28 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .mover-alerts{background:rgba(255,92,115,.12);border:1px solid rgba(255,92,115,.4);color:var(--ax-down);
   border-radius:11px;padding:11px 14px;margin-bottom:12px;font-size:12.5px;font-weight:600;}
 .mover-alerts b{color:var(--ax-down);}
+/* Scorecard */
+.sc-t{margin:0 0 20px;} .sc-t .s3-c{background:var(--ax-surface2);gap:14px;} .sc-t .s3-r{color:var(--ax-muted);}
+.sc-mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13px;} .sc-mh b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sc-bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin:7px 0 6px;}
+.sc-bar i{display:block;height:100%;border-radius:4px;background:var(--ax-blue);} .sc-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 0 2px var(--ax-surface2);}
+.sc-ms{font-size:11.5px;line-height:1.5;color:var(--ax-muted);}
+.sc-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:22px 0 10px;scroll-margin-top:12px;} .sc-h b{font-size:14px;color:var(--ax-text);} .sc-h span{font-size:12px;color:var(--ax-muted);}
+#scFind{cursor:text;min-width:0;width:180px;}
+.sc-w{max-height:460px;overflow:auto;border:1px solid var(--ax-line);border-radius:11px;}
+.sc-tb{width:100%;border-collapse:collapse;font-size:12.5px;} .sc-tb th{position:sticky;top:0;background:var(--ax-surface2);text-align:left;font-size:11px;font-weight:600;color:var(--ax-muted);padding:9px 12px;white-space:nowrap;z-index:1;}
+.sc-tb td{padding:8px 12px;border-top:1px solid var(--ax-line);white-space:nowrap;} .sc-tb .r{text-align:right;font-variant-numeric:tabular-nums;} .sc-tb small{color:var(--ax-dim);font-size:11px;}
+.sc-tb tbody tr{cursor:pointer;} .sc-tb tbody tr:hover,.sc-tb tr.on{background:rgba(255,255,255,.04);}
+.sc-c{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ax-text);cursor:pointer;}
+#scoreCard .up{color:var(--ax-up);} #scoreCard .dn{color:var(--ax-down);} #scoreCard .wt{color:var(--ax-warn);}
+.sc-n{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ax-muted);margin-bottom:8px;}
+.sc-chip{font:inherit;font-weight:700;color:var(--ax-text);background:var(--ax-surface2);border:1px solid var(--ax-line2);border-radius:8px;padding:5px 10px;cursor:pointer;} .sc-chip i{font-style:normal;font-weight:400;color:var(--ax-muted);margin-left:6px;}
+.sc-l{border:1px solid var(--ax-line);border-radius:11px;overflow:hidden;}
+.sc-s{display:grid;grid-template-columns:118px 92px 170px minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--ax-line);padding:9px 12px;font:inherit;font-size:12.5px;color:var(--ax-text);cursor:pointer;}
+.sc-s:first-child{border-top:0;} .sc-s:hover{background:rgba(255,255,255,.04);} .sc-s small{color:var(--ax-dim);font-size:11px;margin-left:6px;} .sc-s .c{font-weight:700;overflow:hidden;text-overflow:ellipsis;} .sc-s .p{font-variant-numeric:tabular-nums;} .sc-s .r{text-align:right;font-variant-numeric:tabular-nums;}
+.sc-more{margin:12px auto 0;display:block;} .sc-empty{border:1px dashed var(--ax-line2);border-radius:11px;padding:18px;text-align:center;font-size:12.5px;color:var(--ax-muted);margin-bottom:12px;}
+@media(max-width:700px){.sc-s{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;} .sc-s .c{grid-area:1/1;} .sc-s .k{grid-area:1/2;} .sc-s .d{grid-area:2/1;font-size:11.5px;color:var(--ax-muted);} .sc-s .p{grid-area:2/2;font-size:11.5px;color:var(--ax-muted);} .sc-s .r{grid-area:1/3/3/4;} .sc-s .r small{display:block;margin:3px 0 0;}
+  .sc-tb td,.sc-tb th{padding:8px 9px;} .sc-tb td:first-child small,.sc-tb .sc-si{display:none;} .sc-tb td:first-child{position:sticky;left:0;background:var(--ax-surface);} .sc-tb th:first-child{left:0;z-index:2;} #scMode button{white-space:nowrap;padding:8px 9px;} #scoreCard .mover-h{flex-wrap:wrap;} #scoreCard .mv-hr{justify-content:flex-start;}}
 .mover-row.dropping{border-color:rgba(255,92,115,.55)!important;background:rgba(255,92,115,.07)!important;
   animation:dropPulse 1.4s ease-in-out infinite;}
 @keyframes dropPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,115,0);}50%{box-shadow:0 0 0 3px rgba(255,92,115,.18);}}
@@ -7704,6 +7767,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   document.addEventListener('click', function (e) { if (e.target && e.target.id === 'alOv') window.aryxAlert.close(); });
 })();
 </script>
+<script src="js/scorecard.js?v=1"></script>
 <script src="js/auth.js?v=9"></script>
 <script>
 (function () {

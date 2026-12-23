@@ -3,6 +3,7 @@
 # about every 15 minutes (GitHub may start scheduled runs a few minutes late).
 # The endpoint needs no secret: it runs at most once per 4 minutes and only
 # emails on a real event (stop hit, or price below the exit line).
+# GitHub only runs schedules from the repository's DEFAULT branch, so main must be the default branch.
 # Set the repository variable ARYX_APP_URL to point it at another domain.
 name: Stop-loss alerts
 
@@ -32,3 +33,11 @@ jobs:
           if [ "$code" != 200 ] && [ "$code" != 429 ]; then
             echo "::warning::Stop-loss check returned HTTP $code"
           fi
+      # New signals for the Scorecard. Does nothing if it already ran in the last 50 minutes.
+      - name: Update the signal scorecard
+        env:
+          APP_URL: ${{ vars.ARYX_APP_URL || 'https://aryx-trading.vercel.app' }}
+        run: |
+          code=$(curl -sS -o card.json -w '%{http_code}' --max-time 90 "${APP_URL%/}/api/scorecard?run=1" || echo 000)
+          echo "HTTP $code"; cat card.json 2>/dev/null; echo
+          if [ "$code" != 200 ]; then echo "::warning::Scorecard returned HTTP $code"; fi

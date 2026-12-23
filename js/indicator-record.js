@@ -20,6 +20,9 @@ const IND_RECORD={
  // The three signals, measured by running js/signal-core.js itself over the same candles (0.2% round-trip fees where money is quoted).
  // Rules chosen on data up to 2022; per = the share right in [to 2022, 2023–24, 2025–26].
  three:{
+  // the Scorecard's check: last 12 months to 23 Dec 2026 on today's 100 biggest Binance coins, [right, by chance] of 100 (js/scorecard-past.json).
+  // On the coins that were the most traded at the time: early buy 64 (44), early sell 80 (73), 4h entry 53 (43), 1h entry 49 (43), daily entry 49 (41)
+  year:{trend:{buy:[25],sell:[36]},early:{buy:[69,50],sell:[78,70]},entry:{'4h':[56,46],'1h':[52,46],day:[57,45]}},
   // finished BUY / SELL trades: enter when the trend signal turns on, leave when it turns off
   trend:{buy:{n:5545,win:28,avgWin:41,avgLoss:-6,per:[30,31,23]},sell:{n:7309,win:35,avgWin:12,avgLoss:-6,per:[38,29,37]}},
   // conf = share that TREND confirmed within 20 days · rnd = the same for random days with Bitcoin on the same side

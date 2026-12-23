@@ -275,6 +275,11 @@ function btcAt(btc,ms){
   while(lo<hi){const m=(lo+hi+1)>>1;if(btc.times[m]+864e5<=ms)lo=m;else hi=m-1;}
   return ms-btc.times[lo]>4*864e5?null:btc.Ts[lo];               // stale data = no opinion
 }
+// How an EARLY signal from candle i ended: confirmed by TREND, failed (fast Supertrend back), timed out, or still open. Also used by the scorecard.
+function earlyEnd(T,st,i,s,n){
+  for(let q=i+1;q<n&&q<=i+EARLY_DAYS;q++){if(s*T[q]>=CORE_TH)return{res:'conf',j:q};if(s*st[q]<0)return{res:'fail',j:q};}
+  return i+EARLY_DAYS<n?{res:'time',j:i+EARLY_DAYS}:{res:'open',j:n-1};
+}
 function earlyScan(day,btc,cs){
   if(!day||!day.prices||day.prices.length<70||!day.times)return null;
   const P=day.prices,t=day.times,n=closedIndex(day,'day')+1,T=(cs||coreSeries(day)).T,f=fastReads(day);
@@ -283,9 +288,8 @@ function earlyScan(day,btc,cs){
   const past=[];
   for(const s of[1,-1])for(let i=60;i<n;){
     if(on(i,s)||!g(i,s)||g(i-1,s)){i++;continue;}
-    const e={side:s,i,time:t[i],at:candleEnd(t[i],'day',day),price:P[i],line:f.line[i],res:'open',j:n-1,k:s>0?f.k[i]:8-f.k[i]};let q=i+1;
-    for(;q<n&&q<=i+EARLY_DAYS;q++){if(on(q,s)){e.res='conf';break;}if(s*f.st[q]<0){e.res='fail';break;}}
-    if(e.res==='open'){if(q>i+EARLY_DAYS){e.res='time';q=i+EARLY_DAYS;}else{past.push(e);break;}}
+    const e={side:s,i,time:t[i],at:candleEnd(t[i],'day',day),price:P[i],line:f.line[i],res:'open',j:n-1,k:s>0?f.k[i]:8-f.k[i]},z=earlyEnd(T,f.st,i,s,n),q=z.j;
+    e.res=z.res;if(z.res==='open'){past.push(e);break;}
     e.j=q;e.jPrice=P[q];e.jTime=t[q];
     if(e.res==='conf'){let x=q;while(x<n&&on(x,s))x++;e.end=x<n?x:null;i=x+1;}else i=q+1;
     past.push(e);
@@ -414,4 +418,4 @@ function tradeLevels(d,core,price,atrV,verdict,full){
   return L;
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={atrAll,fastTrend,fastReads,btcAt,earlyScan,entryScan,threeSignals,toHours,EARLY_NEED,EARLY_DAYS,ENTRY_ATR,ENTRY_RSI2,FAST_READS,ema,sma,rsi,boll,stoch,atr,mfi,cmf,donchian,CORE_TH,CORE_H,CORE_VOTES,coreSeries,candleEnd,closedIndex,coreCall,coreCalls,buildAnchor,coreTrack,coreRead,LEVEL_STATS,TF_MS,SAFETY_DATR,coreCrossPrice,coreCrossCompute,tradeLevels};
+if(typeof module!=='undefined'&&module.exports)module.exports={atrAll,fastTrend,fastReads,btcAt,earlyEnd,earlyScan,entryScan,threeSignals,toHours,EARLY_NEED,EARLY_DAYS,ENTRY_ATR,ENTRY_RSI2,FAST_READS,ema,sma,rsi,boll,stoch,atr,mfi,cmf,donchian,CORE_TH,CORE_H,CORE_VOTES,coreSeries,candleEnd,closedIndex,coreCall,coreCalls,buildAnchor,coreTrack,coreRead,LEVEL_STATS,TF_MS,SAFETY_DATR,coreCrossPrice,coreCrossCompute,tradeLevels};

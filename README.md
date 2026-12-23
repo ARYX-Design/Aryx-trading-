@@ -51,16 +51,19 @@ js/                 main.js (landing) · auth.js (auth client) · app.js (dashbo
                     mover-core.js (Early Movers / Gems: real liquidity, traps, crash risk, score)
                     indicator-record.js (how often each indicator was right, measured; shown on the cards)
                     fx.js (€/$ display currency: live EUR/USDT rate + header switch)
+                    scorecard.js (the Scorecard tab) · scorecard-past.json (its 12-month check, a fixed snapshot)
 api/                Vercel serverless functions
   init.js           One-time DB setup
   alerts.js         Signal email alerts: per-user coin list, the once-a-day cron run and the
                     15-minute stop-loss check
+  scorecard.js      The signal scorecard: read the record, or ?run=1 to look for new signals
   auth/             signup · verify · resend · login · logout · me
   feed/[name].js    One function for all market-data feeds: /api/feed/fred · stocks ·
                     world · metals · market (old /api/<name> paths are rewritten to it)
   _lib/             db (Neon; creates the schema on first use) · schema · util (crypto/session) ·
                     email (Resend) · signal (daily signal
-                    on closed Binance candles) · alert-email (the alert email)
+                    on closed Binance candles) · alert-email (the alert email) · score (how a signal is
+                    scored) · scorecard-job (records and settles them) · top-coins.json (fallback coin list)
   _lib/feeds/       the feed handlers (FRED, stocks, GDELT world news, metals, Twelve Data)
 db/schema.sql       Database schema
 vercel.json         Static hosting + security/cache headers + the daily alerts cron
@@ -97,8 +100,14 @@ after the 00:00 UTC daily close; `api/alerts.js` runs in `fra1` so Binance data 
 The stop-loss check (`/api/alerts?stops=1`) is called every 15 minutes by the GitHub Actions workflow
 `.github/workflows/stop-alerts.yml` (Hobby crons are daily only). It needs no secret: it runs at most once per
 4 minutes and only emails on a real event. Set the repo variable `ARYX_APP_URL` if the site isn't on the
-default domain. GitHub pauses scheduled workflows after 60 days without commits — re-enable it in the
+default domain. **GitHub only runs schedules from the repository's default branch, so `main` must be the default
+branch (Settings → General → Default branch); otherwise this check never runs.** GitHub pauses scheduled workflows after 60 days without commits — re-enable it in the
 Actions tab if that happens.
+
+**Scorecard:** needs only the database. `/api/scorecard?run=1` records new signals and settles old ones, at most once per
+50 minutes. It is called by a daily Vercel cron, by the Scorecard page when the record is over an hour old, and by the same
+GitHub workflow. One run a day is enough for a complete record. Preview deployments share the live database, so they can
+read the record but never write to it.
 
 ## Run locally
 
@@ -215,6 +224,15 @@ and VWAP on live candles:
     to the end of the trend, those trades made about 0%.
   - **Stocks:** early BUY 73% (any day 59%), early SELL 63% (47%), daily entry 56% (53%). Not measured on other markets.
   - The Auto-Bot and the signal emails follow the Trend signal, as before.
+- **🎯 Scorecard** (December 2026) — were the signals right, on the 100 biggest coins that trade on Binance? Two records, kept apart:
+  - **Live:** every new Trend, Early and Entry signal is written to the database when it is seen and never changed afterwards;
+    only its result is filled in. Signals saved more than 24 hours late are shown but not counted. Coins that leave the top 100
+    are followed until their open signals are settled.
+  - **12-month check** (23 Dec 2025 – 23 Dec 2026, 5,485 signals), right / by chance out of 100: early buy 69 / 50, early sell 78 / 70,
+    4h entry 56 / 46, 1h entry 52 / 46, daily entry 57 / 45, trend up 25, trend down 36 (trades that made money after fees).
+    Today's top 100 are the coins that did well, which flatters this. On the 100 most traded coins at the time: early buy 64 / 44,
+    early sell 80 / 73, 4h entry 53 / 43, 1h entry 49 / 43, daily entry 49 / 41, trend up 22. The edge over chance is clear for
+    early buy, 4h and 1h entries (90% interval above zero) and not for early sell and daily entries.
 - **🔬 Indicator accuracy update** (Signal Core v3.1, December 2026)
   - **Maths checked against TA-Lib / the published definitions** on 30 windows of 500 candles. Fixed: MFI rounding ties
     (and it voted bullish on assets with no volume), Parabolic SAR on reversal candles, squeeze momentum (wrong sign on

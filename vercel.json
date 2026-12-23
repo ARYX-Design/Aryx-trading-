@@ -3,10 +3,12 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/alerts.js": { "regions": ["fra1"], "maxDuration": 60 }
+    "api/alerts.js": { "regions": ["fra1"], "maxDuration": 60 },
+    "api/scorecard.js": { "regions": ["fra1"], "maxDuration": 60 }
   },
   "crons": [
-    { "path": "/api/alerts?cron=1", "schedule": "10 0 * * *" }
+    { "path": "/api/alerts?cron=1", "schedule": "10 0 * * *" },
+    { "path": "/api/scorecard?run=1", "schedule": "20 0 * * *" }
   ],
   "rewrites": [
     { "source": "/api/fred", "destination": "/api/feed/fred" },
