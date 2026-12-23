@@ -1095,13 +1095,22 @@
 
   <div class="mover-card" id="moverCard">
     <div class="mover-h">
-      <div class="chart-title" id="moverTitle">🚀 Early Movers — bullish setups forming</div>
+      <div class="chart-title" id="moverTitle">🚀 Early Movers — rising, with room to run</div>
       <div class="mv-hr"><div class="mv-mode" id="mvMode"><button data-m="movers" class="is-on">🚀 Movers</button><button data-m="gems">💎 Early Gems</button><button data-m="themes">🔥 Themes</button></div><span id="moverStatus" class="mv-status"></span><button id="moverScan" class="ctool">↻ scan</button></div>
     </div>
-    <div class="mover-note">Scans <b>trending + established DEX tokens</b> (via DexScreener) across market caps for <b>early</b> momentum with real liquidity — rising 1h price, <b>buyers outnumbering sellers</b>, a <b>volume surge</b> vs the previous six hours, high turnover, fresh pairs — and <b>down-ranks anything that already ran or is being sold into</b>. Tokens under 6 hours old are left out: in a live test most of them fell sharply within the hour. The list re-scans every 5 minutes while this tab is open. Tap a token to chart it in the terminal (supported chains) or open it on DexScreener. These are <b>extremely high-risk, low-cap speculative tokens, not predictions</b> — most go to zero, many are scams/rugs. Verify the contract, liquidity, and holders yourself. Each token is auto-checked for honeypots/high tax/mint &amp; freeze authority via GoPlus (confirmed honeypots are dropped), with one-tap links to Honeypot.is, TokenSniffer &amp; Bubblemaps — but automated checks miss things, so always verify yourself. Turn on <b>🔔 Alerts</b> to get a notification (and a red flag) if a spotted token drops past your threshold since it appeared. Never risk more than you can lose.</div>
+    <div class="mover-note" id="moverNote">
+      <b>Early Movers</b> are DEX tokens rising over both 6 and 24 hours. The score is <b>room to run</b> (how often tokens like this touched +50% within a day) marked down for <b>crash risk</b> (how often they halved).
+      <details><summary>How it was measured, and what it can’t do</summary>
+        <p>Measured on 21,000 hourly readings of 86 real tokens, 28 Oct – 22 Dec 2026, always on tokens the formula had not seen. Of 100 readings, this many halved within a day: <b>2</b> at low crash risk, <b>7</b> at medium, <b>28</b> at high, <b>38</b> at extreme.</p>
+        <p>Top fifth of each list, previous scoring → this one. Movers: halved <b>9 → 3</b>, touched +50% <b>22 → 29</b>. Gems: halved <b>17 → 5</b>, touched +50% <b>34 → 30</b>.</p>
+        <p><b>It does not predict direction.</b> Whatever the score, the price was higher a day later about half the time, and the typical pick ended slightly lower. Only tokens still trading in December could be measured, so real crash rates are higher than these. Tokens over 90 days old were checked separately: the order holds, but they move far less.</p>
+        <p>What raises crash risk: volume many times the size of the pool, a big rise already behind it, falling hard, under three days old, tiny market cap. Volume surges predicted nothing, and buyers outnumbering sellers made no difference over a year of 43 larger coins, so both are shown but no longer count.</p>
+        <p>Each contract is checked by GoPlus (honeypots are dropped). Automated checks miss things: verify the contract, liquidity and holders yourself. Most of these tokens eventually go to zero. Never risk more than you can lose.</p>
+      </details>
+    </div>
     <div class="mover-note gem-note" id="themeNote" hidden>🔥 <b>Themes</b> <b>auto-detects emerging trends</b> (words suddenly shared by many brand-new tokens — no fixed list) and tracks <b>narratives</b> — events and memes that spawn waves of new tokens (a game launch, an election, an AI craze). For each theme it measures <b>how fast new tokens are being launched</b>, whether <b>volume is accelerating</b>, how many are rising, and (for big events) <b>news attention</b> — so you can see a narrative <b>heating up before it peaks</b>. Event themes get a countdown: event tokens usually make most of their move <b>before</b> the event and often dump on the day ("sell the news"). Most theme tokens are copycats launched by bots in seconds — <b>copycats and fake "official" tokens are flagged</b>. Add your own themes below.</div>
     <div id="themeView" class="th-view" hidden></div>
-    <div class="mover-note gem-note" id="gemNote" hidden>💎 <b>Early Gems</b> looks for <b>brand-new, small-cap tokens</b> (6 hours to ~2 weeks old, under ~$10M cap) that show the footprints that often come <b>before</b> a big move: steady buying across 5m/1h/6h, buyers outnumbering sellers, activity and volume accelerating, healthy liquidity for the size, a real website/socials — and <b>not already pumped</b>. It also checks <b>holder concentration</b> and whether <b>liquidity is locked/burned</b> where data exists. Tokens <b>under 6 hours old are left out on purpose</b>: in a live test of everything this scanner saw, tokens 1–6 hours old lost a median 18% within the next hour and those 10–60 minutes old lost 61%, while tokens that had survived their first day held up far better. <b>Nobody can know which token will “blow up.”</b> This ranks the best-looking early setups; the large majority of new tokens still fail or rug. Use tiny position sizes only.</div>
+    <div class="mover-note gem-note" id="gemNote" hidden>💎 <b>Early Gems</b> are 6 hours to 2 weeks old with a market cap of $30K to $10M. Tokens past their third day were the best group: at 3–7 days old, <b>31 in 100</b> readings touched +50% within a day and <b>9</b> halved; at 6 hours to 3 days, <b>40</b> and <b>31</b>. Under 6 hours they are left out: in a live test most fell sharply within the hour. Nobody can know which token will blow up, so keep positions tiny.</div>
     <div class="mover-filters">
       <select id="mvChain" class="mv-sel" title="Chain">
         <option value="">All chains</option>
@@ -1115,9 +1124,9 @@
       </select>
       <select id="mvLiq" class="mv-sel" title="Minimum liquidity">
         <option value="0">Min liq: any</option>
-        <option value="25000">≥ $25K</option>
+        <option value="25000" selected>≥ $25K</option>
         <option value="50000">≥ $50K</option>
-        <option value="100000" selected>≥ $100K</option>
+        <option value="100000">≥ $100K</option>
         <option value="250000">≥ $250K</option>
         <option value="1000000">≥ $1M</option>
       </select>
@@ -1137,6 +1146,8 @@
       </select>
       <select id="mvSort" class="mv-sel" title="Sort by">
         <option value="s">Sort: score</option>
+        <option value="crash">Sort: lowest crash risk</option>
+        <option value="run">Sort: most room to run</option>
         <option value="mcap">Sort: smallest cap</option>
         <option value="h1">Sort: 1h change</option>
         <option value="accel">Sort: volume surge</option>
@@ -1155,6 +1166,7 @@
     </div>
     <div id="moverAlerts" class="mover-alerts" hidden></div>
     <div id="moverRecord" class="mv-record"></div>
+    <div id="moverOut" class="mv-out" hidden></div>
     <div id="moverList" class="mover-list"><div class="mover-empty">Tap “scan” to screen the market…</div></div>
   </div>
 
@@ -1369,6 +1381,7 @@
 </div>
 
 <script src="js/signal-core.js?v=2"></script>
+<script src="js/mover-core.js?v=1"></script>
 <script src="js/indicator-record.js?v=1"></script>
 <script>
 // ============================================================
@@ -1864,8 +1877,9 @@ async function fetchGecko(tf){
   if(!current.poolAddr){
     const res=await resolvePool(current.network,current.id);
     current.poolAddr=res.poolAddr;
-    if(current.name==='Token'||!current.name)current.name=res.name;
-    current.symbol=res.name;
+    const safeName=String(res.name||'?').replace(/[<>&"'`]/g,'').slice(0,24)||'?';        // named by whoever made the token: never trust it as HTML
+    if(current.name==='Token'||!current.name)current.name=safeName;
+    current.symbol=safeName;
   }
   let url=`https://api.geckoterminal.com/api/v2/networks/${current.network}/pools/${current.poolAddr}/ohlcv/${cfg.tf}?aggregate=${cfg.agg}&limit=300&currency=usd`;
   const r=await fetch(url,{headers:{'Accept':'application/json;version=20230302'}});
@@ -2815,7 +2829,7 @@ function calcPos(){
   const acctUsd=AryxFX.toUsd(acct), riskUsd=acctUsd*risk/100;     // typed in the shown currency
   const units=riskUsd/perUnit;
   const notional=units*L.entry;
-  out.innerHTML=`Risking <b>${AryxFX.m(riskUsd)}</b> (${risk||0}% of ${AryxFX.m(acctUsd,0,2)}) → position <b>${units.toFixed(4)} ${current.symbol}</b> ≈ <b>${AryxFX.m(notional,0,2)}</b> notional. If the safety stop at ${num(stopPx)} is hit, you lose ~${risk||0}% of the account${L.exit!=null&&!L.exitNow&&Math.abs(L.entry-L.exit)<Math.abs(L.entry-stopPx)?`; a normal exit at the signal line (${num(L.exit)}) would cost about ${AryxFX.m(units*Math.abs(L.entry-L.exit))}`:''}.`;
+  out.innerHTML=`Risking <b>${AryxFX.m(riskUsd)}</b> (${risk||0}% of ${AryxFX.m(acctUsd,0,2)}) → position <b>${units.toFixed(4)} ${String(current.symbol||'').replace(/[&<>"']/g,'')}</b> ≈ <b>${AryxFX.m(notional,0,2)}</b> notional. If the safety stop at ${num(stopPx)} is hit, you lose ~${risk||0}% of the account${L.exit!=null&&!L.exitNow&&Math.abs(L.entry-L.exit)<Math.abs(L.entry-stopPx)?`; a normal exit at the signal line (${num(L.exit)}) would cost about ${AryxFX.m(units*Math.abs(L.entry-L.exit))}`:''}.`;
 }
 
 function cardMACD(a){
@@ -3975,11 +3989,40 @@ function aryxBackToLanding(){
   // with real liquidity, while down-ranking anything that already ran.
   var BOOSTS = 'https://api.dexscreener.com/token-boosts/top/v1';
   var LATEST = 'https://api.dexscreener.com/token-boosts/latest/v1';
-  var PROFILES = 'https://api.dexscreener.com/token-profiles/latest/v1'; // freshly listed token profiles
   // GeckoTerminal new pools (keyless, CORS) — the freshest launches, for Early Gems
-  var GT_NEW = 'https://api.geckoterminal.com/api/v2/networks/new_pools?page=';
+  // and its 24h trending pools per chain: measured, that is where most tokens of "gem" age (6h – 14 days) come from
+  var GT = 'https://api.geckoterminal.com/api/v2/networks/';
+  var GT_PAGES = ['solana/trending_pools?duration=24h','eth/trending_pools?duration=24h','base/trending_pools?duration=24h','bsc/trending_pools?duration=24h','trending_pools?duration=24h','new_pools?page=1'];
+  var DS_LISTS = ['token-profiles/latest/v1','token-profiles/recent-updates/v1','ads/latest/v1','community-takeovers/latest/v1'];
+  var gtCache = {};
+  // GeckoTerminal limits free use tightly: ask for one page at a time, and fall back to the last good copy (30 min)
+  function gtPages(){
+    var out = [], i = 0;
+    function step(){
+      if(i >= GT_PAGES.length) return out;
+      var u = GT_PAGES[i++], hit = gtCache[u];
+      return getJSON(GT + u).then(function(r){ gtCache[u] = { t:Date.now(), r:r }; out.push(r); }, function(){ if(hit && Date.now() - hit.t < 30*60000) out.push(hit.r); })
+        .then(function(){ return new Promise(function(ok){ setTimeout(ok, 350); }); }).then(step);
+    }
+    return Promise.resolve().then(step);
+  }
+  // Tokens met in earlier scans (most are still too young then) are kept for two weeks and looked at again
+  var POOL_KEY = 'aryx.mvPool', seenPool = {};
+  try{ seenPool = JSON.parse(localStorage.getItem(POOL_KEY)) || {}; }catch(e){ seenPool = {}; }
+  function keepInPool(list){
+    var now = Date.now();
+    list.forEach(function(m){ if(m.trap || m.asset || !m.addr || m.ageH > 24*14 || m.liq < 5000 || m.vol < 5000) return; seenPool[m.chain+':'+m.addr] = { b:Math.round(now - m.ageH*36e5), t:now }; });
+    var keys = Object.keys(seenPool).filter(function(k){ var x = seenPool[k]; return now - x.b < 14*864e5 && now - x.t < 2*864e5; });
+    keys.sort(function(a,b){ return seenPool[b].t - seenPool[a].t; });
+    var out = {}; keys.slice(0, 300).forEach(function(k){ out[k] = seenPool[k]; }); seenPool = out;
+    try{ localStorage.setItem(POOL_KEY, JSON.stringify(seenPool)); }catch(e){}
+  }
+  function poolDue(){                                          // old enough to judge now, newest first
+    var now = Date.now();
+    return Object.keys(seenPool).filter(function(k){ return now - seenPool[k].b >= 6*36e5; }).sort(function(a,b){ return seenPool[b].b - seenPool[a].b; }).slice(0, 150);
+  }
   var GT_NET = { solana:'solana', eth:'ethereum', bsc:'bsc', base:'base', polygon_pos:'polygon', arbitrum:'arbitrum', avax:'avalanche' };
-  var mode = 'movers', allGems = [];
+  var mode = 'movers', allGems = [], scanned = [], leftOut = {}, showRisky = false;
   var TOKV1 = 'https://api.dexscreener.com/tokens/v1/'; // + chainId/ + up to 30 comma addresses → array of pairs
   function tokenPairs(chain, addrs){ return getJSON(TOKV1 + chain + '/' + addrs.join(',')).then(function(r){ return { pairs: Array.isArray(r) ? r : (r && r.pairs) || [] }; }).catch(function(){ return { pairs: [] }; }); }
   var SEARCH = 'https://api.dexscreener.com/latest/dex/search?q=';
@@ -3989,6 +4032,8 @@ function aryxBackToLanding(){
     'DEGEN','MEW','PNUT','FARTCOIN','MOODENG','SPX','TURBO','AIXBT','HYPE','PENGU','MOG','SHIB','FLOKI',
     'DOGE','WLD','JASMY','ARB','OP','SEI','TIA','SUI','RENDER','INJ','FET','GRT','LINK','UNI','AAVE',
     'CRV','LDO','GALA','SAND','APE','CHZ','BLUR','ETHFI','JTO','RAY','ORCA','GIGA','ZEREBRO','GOAT','ACT'];
+  // Searching an exchange's name returns the pools busiest on it right now: ten searches about doubled the usable tokens found
+  var DEXES = ['uniswap','pancakeswap','meteora','raydium','pumpswap','dyn','v2','v3','four meme','camelot'];
   var CHAINMAP = { solana:'solana', ethereum:'eth', bsc:'bsc', base:'base', polygon:'polygon_pos', arbitrum:'arbitrum', avalanche:'avax' };
 
   var listEl, scanBtn, statusEl, scanning = false, allMovers = [], lastScan = 0, lastSeen = 0;
@@ -4084,7 +4129,7 @@ function aryxBackToLanding(){
   // GoPlus allows roughly 30 keyless lookups a minute and answers one token per request. So: remember results
   // (6h), run lookups one at a time with at most 24 a minute, and let callers render as each result arrives.
   var GP = 'https://api.gopluslabs.io/api/v1/';
-  var SAFE_KEY = 'aryx.safety2', SAFE_TTL = 6*3600000, safeMem = {}, gpQueue = [], gpBusy = false, gpStamps = [], safePending = 0;
+  var SAFE_KEY = 'aryx.safety2', SAFE_TTL = 6*3600000, safeMem = {}, gpQueue = [], gpJobs = {}, gpBusy = false, gpStamps = [], safePending = 0;
   try{ safeMem = JSON.parse(localStorage.getItem(SAFE_KEY)) || {}; }catch(e){ safeMem = {}; }
   function saveSafe(){
     var now = Date.now(), keys = Object.keys(safeMem).filter(function(k){ return now - safeMem[k].t < SAFE_TTL; });
@@ -4117,145 +4162,43 @@ function aryxBackToLanding(){
       setTimeout(function(){ gpBusy = false; gpPump(); }, 150);
     });
   }
+  // whatever is on screen is checked first
+  function gpFirst(list){
+    var on = {}; list.forEach(function(m){ on[m.chain+':'+m.addr] = 1; });
+    gpQueue = gpQueue.filter(function(j){ return on[j.k]; }).concat(gpQueue.filter(function(j){ return !on[j.k]; }));
+  }
   function checkSafety(m){
     if(!m.addr) return Promise.resolve({ v:'?', why:'no address' });
     if(m.chain !== 'solana' && !GOPLUS_EVM[m.chain]) return Promise.resolve({ v:'?', why:'chain not covered by the safety service' });
     var k = m.chain + ':' + m.addr, hit = safeMem[k];
     if(hit && Date.now() - hit.t < SAFE_TTL) return Promise.resolve(hit.r);
-    return new Promise(function(done){ safePending++; gpQueue.push({ k:k, m:m, tries:0, done:done }); gpPump(); });
+    return new Promise(function(done){
+      if(gpJobs[k]){ gpJobs[k].push(done); return; }              // already waiting (a token can be in both lists): one lookup answers all
+      gpJobs[k] = [done]; safePending++;
+      gpQueue.push({ k:k, m:m, tries:0, done:function(res){ var w = gpJobs[k] || []; delete gpJobs[k]; w.forEach(function(f){ f(res); }); } }); gpPump();
+    });
   }
+  function safeUrl(u){ return /^https:\/\/dexscreener\.com\//.test(String(u||'')) ? u : ''; }
   function safetyLinks(m){
     var out = [];
-    if(m.url) out.push('<a class="mv-link" href="'+m.url+'" target="_blank" rel="noopener" title="DexScreener">DEX</a>');
-    if(GOPLUS_EVM[m.chain] && m.addr) out.push('<a class="mv-link" href="https://honeypot.is/?address='+m.addr+'" target="_blank" rel="noopener" title="Honeypot.is">🍯</a>');
-    if(TS_CHAIN[m.chain] && m.addr) out.push('<a class="mv-link" href="https://tokensniffer.com/token/'+TS_CHAIN[m.chain]+'/'+m.addr+'" target="_blank" rel="noopener" title="TokenSniffer">🔍</a>');
-    if(BM_CHAIN[m.chain] && m.addr) out.push('<a class="mv-link" href="https://app.bubblemaps.io/'+BM_CHAIN[m.chain]+'/token/'+m.addr+'" target="_blank" rel="noopener" title="Bubblemaps holders">🫧</a>');
+    if(safeUrl(m.url)) out.push('<a class="mv-link" href="'+escH(safeUrl(m.url))+'" target="_blank" rel="noopener" title="DexScreener">DEX</a>');
+    if(GOPLUS_EVM[m.chain] && m.addr) out.push('<a class="mv-link" href="https://honeypot.is/?address='+encodeURIComponent(m.addr)+'" target="_blank" rel="noopener" title="Honeypot.is">🍯</a>');
+    if(TS_CHAIN[m.chain] && m.addr) out.push('<a class="mv-link" href="https://tokensniffer.com/token/'+TS_CHAIN[m.chain]+'/'+encodeURIComponent(m.addr)+'" target="_blank" rel="noopener" title="TokenSniffer">🔍</a>');
+    if(BM_CHAIN[m.chain] && m.addr) out.push('<a class="mv-link" href="https://app.bubblemaps.io/'+BM_CHAIN[m.chain]+'/token/'+encodeURIComponent(m.addr)+'" target="_blank" rel="noopener" title="Bubblemaps holders">🫧</a>');
     return out.join('');
   }
 
-  function score(p){
-    // p is a DexScreener pair object
-    var liq = (p.liquidity && p.liquidity.usd) || 0;
-    var vol = (p.volume && p.volume.h24) || 0;
-    var ch = p.priceChange || {};
-    var h1 = +ch.h1 || 0, h6 = +ch.h6 || 0, h24 = +ch.h24 || 0, m5 = +ch.m5 || 0;
-    if (liq < 15000 || vol < 20000) return null;     // avoid illiquid / dead / rug-prone
-    var ageH = p.pairCreatedAt ? (Date.now() - p.pairCreatedAt) / 3600000 : 9999;
-    // Too new to judge. In a live forward test, tokens 1–6h old lost a median 18% within the next hour
-    // (10–60 min old: −61%), and every "1h / 6h / 24h" reading is the same single number for them.
-    if (ageH < 6) return null;
-
-    var s = 0, tags = [];
-    if (h1 > 0) { s += 2; tags.push(['H1 ↑ '+h1.toFixed(0)+'%', 0]); }
-    if (m5 > 0 && h1 > 0) { s += 0.8; }
-    if (h6 > 0) { s += 1; }
-
-    // order flow — are buyers outnumbering sellers over the last hour?
-    var tx = (p.txns && p.txns.h1) || {}, buys = +tx.buys || 0, sells = +tx.sells || 0, ntx = buys + sells;
-    var bp = ntx ? buys / ntx : null;
-    if (ntx >= 20) {
-      if (bp >= 0.62) { s += 1.4; tags.push(['Buy pressure', 0]); }
-      else if (bp >= 0.55) { s += 0.6; }
-      else if (bp <= 0.4) { s -= 1.4; tags.push(['Sell pressure', 1]); }
-    }
-    // volume acceleration — last hour vs the hourly pace of the previous six (fair for young tokens too)
-    var vh1 = (p.volume && +p.volume.h1) || 0, vh6 = (p.volume && +p.volume.h6) || 0, accel = vh6 > 0 ? vh1 / (vh6 / 6) : 0;
-    if (accel >= 2.5 && h1 > 0) { s += 1.5; tags.push(['Vol surge ×'+accel.toFixed(1), 0]); }
-    else if (accel >= 1.5 && h1 > 0) { s += 0.9; tags.push(['Vol rising ×'+accel.toFixed(1), 0]); }
-
-    var vlr = vol / liq;                              // turnover — real activity
-    if (vlr > 3) { s += 2; tags.push(['High turnover', 0]); }
-    else if (vlr > 1) { s += 1; tags.push(['Active', 0]); }
-
-    if (ageH < 24 * 45) { s += 1; }
-    if (ageH < 24 * 7) { s += 1.2; tags.push(['Fresh', 0]); }
-
-    if (p._boosted) { s += 0.8; tags.push(['Boosted', 0]); }
-
-    // down-rank coins that already blew up (we want them BEFORE)
-    if (h24 > 120) { s -= 3; tags.push(['Already ran', 1]); }
-    else if (h24 > 60) { s -= 1.2; tags.push(['Extended', 1]); }
-    if (h1 < -8) { s -= 1.5; }                         // dumping now
-
-    var pct = Math.max(0, Math.min(100, Math.round(s / 10.5 * 100)));
-    return {
-      sym: (p.baseToken && p.baseToken.symbol) || '?', chain: p.chainId, addr: (p.baseToken && p.baseToken.address),
-      pair: p.pairAddress, url: p.url, price: +p.priceUsd, liq: liq, vol: vol, mcap: (+p.marketCap || +p.fdv || 0),
-      h1: h1, h6: h6, h24: h24, s: s, pct: pct, tags: tags,
-      buys: buys, sells: sells, bp: bp, accel: accel, ageH: ageH
-    };
-  }
-
-  // Early-gem score: very young, small-cap tokens with accumulation footprints
-  // (steady multi-timeframe buying, accelerating activity) that haven't pumped yet.
-  function gemScore(p){
-    var liq = (p.liquidity && p.liquidity.usd) || 0, vol = (p.volume && p.volume.h24) || 0;
-    var mcap = +p.marketCap || +p.fdv || 0;
-    var ch = p.priceChange || {}, m5 = +ch.m5 || 0, h1 = +ch.h1 || 0, h6 = +ch.h6 || 0, h24 = +ch.h24 || 0;
-    var ageH = p.pairCreatedAt ? (Date.now() - p.pairCreatedAt) / 3600000 : 9999;
-    // hard gates: early, small, tradeable, not already ran, not dumping
-    // Under 6 hours old is left out on purpose (see score()): that window is where almost everything collapses.
-    if (ageH < 6 || ageH > 24 * 14 || !mcap || mcap < 30000 || mcap > 10000000) return null;
-    if (liq < 10000 || vol < 15000 || liq / mcap < 0.04) return null;
-    if (h24 > 150 || h1 < -10 || h6 < -25) return null;
-
-    var s = 0, tags = [];
-    // survivors of the first day did best in the forward test (1–3 days old: no crashes, best average)
-    if (ageH < 24) { s += 1; tags.push(['New '+fmtAge(ageH), 0]); }
-    else if (ageH < 72) { s += 2; tags.push(['Survived day one · '+fmtAge(ageH), 0]); }
-    else if (ageH < 24 * 7) { s += 1; }
-    if (mcap < 1e6) { s += 2; tags.push(['Micro cap', 0]); } else if (mcap < 3e6) s += 1.4; else s += 0.6;
-    var lr = liq / mcap;
-    if (lr >= 0.1 && lr <= 0.6) { s += 1; tags.push(['Deep liq', 0]); }
-    if (p.dexId === 'pumpfun') { s -= 1; tags.push(['Not graduated', 1]); }      // still on the launch curve: most never leave it
-
-    var t1 = (p.txns && p.txns.h1) || {}, t6 = (p.txns && p.txns.h6) || {}, t24 = (p.txns && p.txns.h24) || {};
-    var b1 = +t1.buys || 0, s1 = +t1.sells || 0, b6 = +t6.buys || 0, s6 = +t6.sells || 0;
-    var bp1 = b1 + s1 ? b1 / (b1 + s1) : null, bp6 = b6 + s6 ? b6 / (b6 + s6) : null;
-    if (b1 + s1 >= 15) { if (bp1 >= 0.6) s += 1.3; else if (bp1 <= 0.42) { s -= 2; tags.push(['Sell pressure', 1]); } }
-    if (b6 + s6 >= 40 && bp6 >= 0.56) { s += 1.2; }
-    if (bp1 >= 0.6 && bp6 >= 0.56) tags.push(['Accumulation', 0]);
-    // activity accelerating: last hour's trades vs the 6h and 24h hourly pace
-    var n1 = b1 + s1, n6h = (b6 + s6) / 6, n24h = ((+t24.buys || 0) + (+t24.sells || 0)) / 24;
-    if (n1 >= 15 && n6h > 0 && n1 >= n6h * 1.5) { s += 1; tags.push(['Activity rising', 0]); }
-    var vh1 = (p.volume && +p.volume.h1) || 0, vh6 = (p.volume && +p.volume.h6) || 0, accel = vh6 > 0 ? vh1 / (vh6 / 6) : 0;
-    if (accel >= 3 && h1 > 0) { s += 1.6; tags.push(['Vol surge ×'+accel.toFixed(1), 0]); }
-    else if (accel >= 1.5 && h1 > 0) { s += 1.1; tags.push(['Vol rising ×'+accel.toFixed(1), 0]); }
-    // steady climb beats a single spike
-    if (m5 >= 0 && h1 > 0 && h6 > 0 && h1 < 60) { s += 1.5; tags.push(['Steady climb', 0]); }
-    else if (h1 > 0) s += 0.5;
-    if (h24 > 80) { s -= 1.5; tags.push(['Extended', 1]); }
-    if (h1 > 60) { s -= 1; tags.push(['Spiking', 1]); }
-    var info = p.info || {}, soc = (info.socials || []).length + (info.websites || []).length;
-    if (soc >= 2) { s += 0.8; tags.push(['Socials', 0]); } else if (!soc) { s -= 0.6; tags.push(['No socials', 1]); }
-    if (p._boosted) s += 0.3;
-
-    return {
-      gem: true, sym: (p.baseToken && p.baseToken.symbol) || '?', chain: p.chainId, addr: (p.baseToken && p.baseToken.address),
-      pair: p.pairAddress, url: p.url, price: +p.priceUsd, liq: liq, vol: vol, mcap: mcap,
-      h1: h1, h6: h6, h24: h24, s: s, pct: Math.max(0, Math.min(100, Math.round(s / 13 * 100))), tags: tags,
-      buys: b1, sells: s1, bp: bp1, accel: accel, ageH: ageH
-    };
-  }
-  // after safety checks: fold in holder concentration & LP lock
-  function gemAdjust(m){
-    var i = m.safety && m.safety.info; if(!i) return;
-    if (i.top10 != null) {
-      if (i.top10 > 50) { m.s -= 2.5; m.tags.unshift(['Top10 hold '+i.top10.toFixed(0)+'%', 1]); }
-      else if (i.top10 > 30) { m.s -= 1; m.tags.push(['Top10 '+i.top10.toFixed(0)+'%', 1]); }
-      else { m.s += 1; m.tags.push(['Spread holders', 0]); }
-    }
-    if (i.lpLocked != null) {
-      if (i.lpLocked >= 80) { m.s += 1; m.tags.push(['LP locked', 0]); }
-      else if (i.lpLocked < 20) { m.s -= 1.2; m.tags.push(['LP unlocked', 1]); }
-    }
-    if (i.holders != null && i.holders >= 500) m.s += 0.5;
-    // concentrated supply or unlocked liquidity = classic rug set-up: never call that "safe"
-    var risky = [];
-    if (i.top10 != null && i.top10 > 50) risky.push('top-10 wallets hold '+i.top10.toFixed(0)+'%');
-    if (i.lpLocked != null && i.lpLocked < 20) risky.push('liquidity not locked');
-    if (risky.length && m.safety.v === 'ok') m.safety = { v:'caution', why:risky.join(', '), info:i };
-    m.pct = Math.max(0, Math.min(100, Math.round(m.s / 13 * 100)));
+  // After the safety check. Concentrated supply or unlocked liquidity is what a rug needs, so each halves the score. This is
+  // caution, not a measured effect: there is no history of holder data to test it on. A dangerous contract scores nothing.
+  function safetyAdjust(m){
+    var i = (m.safety && m.safety.info) || {}, risky = [], f = 1;
+    if(i.top10 != null && i.top10 > 50){ f *= 0.5; risky.push('top-10 wallets hold '+i.top10.toFixed(0)+'%'); m.tags.unshift(['Top 10 hold '+i.top10.toFixed(0)+'%', 1]); }
+    else if(i.top10 != null && i.top10 <= 25) m.tags.push(['Spread holders', 0]);
+    if(i.lpLocked != null && i.lpLocked < 20){ f *= 0.5; risky.push('liquidity not locked'); m.tags.unshift(['LP unlocked', 1]); }
+    else if(i.lpLocked != null && i.lpLocked >= 80) m.tags.push(['LP locked', 0]);
+    if(risky.length && m.safety.v === 'ok') m.safety = { v:'caution', why:risky.join(', '), info:i };
+    if(m.safety && m.safety.v === 'danger') f = 0;
+    m.s *= f; m.pct = Math.round(m.pct * f);
   }
   function holderLine(m){
     var i = m.safety && m.safety.info; if(!i) return '';
@@ -4267,29 +4210,25 @@ function aryxBackToLanding(){
   }
 
 
-  // ---- Persistence: tokens that keep strengthening across scans beat one-scan spikes ----
-  var seenHist = {};   // 'chain:addr' -> [{t, s, price}] (this session)
-  function persist(m, kind){
-    var h = seenHist[kind+'|'+m.chain+':'+m.addr]; if(!h || !h.length) return m;
-    var prev = h[h.length-1], first = h[0];
-    if(Date.now()-prev.t > 40*60000) return m;
-    if(h.length>=2 && m.price>first.price && m.s>=prev.s){ m.s += 1; m.tags.unshift(['Persistent ↑ '+(h.length+1)+' scans', 0]); }
-    else if(first.price && m.price<first.price*0.9){ m.s -= 1; m.tags.unshift(['Fading since spotted', 1]); }
-    m.pct = Math.max(0, Math.min(100, Math.round(m.s / (kind==='gem'?13:10.5) * 100)));
-    return m;
+  // ---- What happened since this device first listed the token (information only, it does not move the score) ----
+  var seenHist = {};   // 'kind|chain:addr' -> [{t, price}] (this session)
+  function sinceSpotted(m, kind){
+    var h = seenHist[kind+'|'+m.chain+':'+m.addr]; if(!h || !h.length || Date.now()-h[h.length-1].t > 40*60000 || !(h[0].price > 0)) return;
+    var d = (m.price / h[0].price - 1) * 100, mins = Math.round((Date.now()-h[0].t)/60000);
+    if(Math.abs(d) >= 5) m.tags.unshift([(d>0?'+':'−')+Math.abs(d).toFixed(0)+'% since listed '+mins+'m ago', d < 0 ? 1 : 0]);
   }
   function remember(list, kind){
     var now = Date.now();
     list.forEach(function(m){ var k = kind+'|'+m.chain+':'+m.addr, h = seenHist[k] || (seenHist[k] = []);
-      h.push({ t:now, s:m.s, price:m.price }); if(h.length > 6) h.shift(); });
+      h.push({ t:now, price:m.price }); if(h.length > 12) h.splice(1, 1); });
   }
 
   // ---- Track record: every top pick is followed for 24h so the real hit rate is visible ----
-  var REC_KEY = 'aryx.mvRecord', CHECKS = [['c1',1],['c4',4],['c24',24]], record = {};
+  var REC_KEY = 'aryx.mvRecord2', CHECKS = [['c1',1],['c4',4],['c24',24]], record = {};
   try{ record = JSON.parse(localStorage.getItem(REC_KEY)) || {}; }catch(e){ record = {}; }
   function saveRec(){
     var now = Date.now(), keys = Object.keys(record).filter(function(k){ return now - record[k].t0 < 7*86400000; })
-      .sort(function(a,b){ return record[b].t0 - record[a].t0; }).slice(0, 400), out = {};
+      .sort(function(a,b){ return record[b].t0 - record[a].t0; }).slice(0, 800), out = {};
     keys.forEach(function(k){ out[k] = record[k]; }); record = out;
     try{ localStorage.setItem(REC_KEY, JSON.stringify(record)); }catch(e){}
   }
@@ -4298,15 +4237,21 @@ function aryxBackToLanding(){
     list.slice(0, 10).forEach(function(m){
       if(!m.addr || !(m.price > 0)) return;
       var k = kind+'|'+m.chain+':'+m.addr;
-      if(!record[k]) record[k] = { sym:m.sym, chain:m.chain, addr:m.addr, kind:kind, p0:m.price, t0:now, s0:m.pct };
+      if(!record[k]) record[k] = { sym:m.sym, chain:m.chain, addr:m.addr, kind:kind, p0:m.price, l0:m.liq, t0:now, s0:m.pct };
     });
   }
-  function observe(key, price){   // key = 'chain:addr'
+  // The yardstick: ten ordinary tokens of the same age and size from the same scan, chosen at random and followed the same way.
+  function logControls(kind){
+    var pool = scanned.filter(function(m){ return MoverCore.eligible(m, kind) && !record[kind+'|'+m.chain+':'+m.addr]; });
+    for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    logPicks(pool, kind+'0');
+  }
+  function observe(key, price, liq){   // key = 'chain:addr'
     if(!(price > 0)) return;
     var now = Date.now();
-    ['mv','gem'].forEach(function(kind){
+    ['mv','gem','mv0','gem0'].forEach(function(kind){
       var r = record[kind+'|'+key]; if(!r) return;
-      var ageH = (now - r.t0) / 3600000, ret = price / r.p0 - 1;
+      var ageH = (now - r.t0) / 3600000, ret = r.l0 && liq != null && liq < r.l0 * 0.1 ? -1 : price / r.p0 - 1;   // nobody can sell once the pool is drained
       r.last = ret; r.max = Math.max(r.max==null?ret:r.max, ret); r.min = Math.min(r.min==null?ret:r.min, ret);
       // a checkpoint only counts if we saw the price close to it (within +50% of the horizon)
       CHECKS.forEach(function(c){ if(r[c[0]]==null && ageH >= c[1]) r[c[0]] = ageH <= c[1]*1.5 ? ret : 'x'; });
@@ -4322,25 +4267,25 @@ function aryxBackToLanding(){
     var box = document.getElementById('moverRecord'); if(!box) return;
     var kind = mode === 'gems' ? 'gem' : 'mv';
     var rows = Object.keys(record).map(function(k){ return record[k]; }).filter(function(r){ return r.kind === kind; });
-    if(!rows.length){ box.innerHTML = '<div class="mvr-h">📊 Track record <small>this device</small></div><div class="mvr-sub">Every top-10 pick is now followed for 24 hours. Results appear here after the first hour — keep the tab open (or come back) so prices can be checked.</div>'; return; }
+    if(!rows.length){ box.innerHTML = '<div class="mvr-h">📊 Track record <small>this device</small></div><div class="mvr-sub">Each scan’s top 10 is followed for 24 hours, next to ten random tokens of similar age and size. Results appear after the first hour — keep the tab open (or come back) so prices can be checked.</div>'; return; }
+    var ctl = Object.keys(record).map(function(k){ return record[k]; }).filter(function(r){ return r.kind === kind+'0'; });
+    var nums = function(list, id){ return list.map(function(r){ return r[id]; }).filter(function(x){ return typeof x === 'number'; }); };
+    var sg = function(x){ return (x >= 0 ? '+' : '−')+Math.abs(x*100).toFixed(1)+'%'; };
     var cells = CHECKS.map(function(c){
-      var v = rows.map(function(r){ return r[c[0]]; }).filter(function(x){ return typeof x === 'number'; });
+      var v = nums(rows, c[0]), w = nums(ctl, c[0]);
       if(!v.length) return '<div class="mvr-c"><span>after '+c[1]+'h</span><b>—</b><small>waiting</small></div>';
-      var up = v.filter(function(x){ return x > 0; }).length / v.length, med = median(v);
-      return '<div class="mvr-c"><span>after '+c[1]+'h</span><b class="'+(up>=0.5?'up':'down')+'">'+Math.round(up*100)+'% up</b>'+
-        '<small>median '+(med>=0?'+':'')+(med*100).toFixed(1)+'% · n='+v.length+'</small></div>';
+      var med = median(v), mw = w.length >= 5 ? median(w) : null, up = Math.round(v.filter(function(x){ return x > 0; }).length / v.length * 100);
+      return '<div class="mvr-c"><span>after '+c[1]+'h</span><b class="'+(med>=0?'up':'down')+'">'+sg(med)+'</b>'+
+        '<small>typical pick · '+up+'% rose · n='+v.length+'</small><small>'+(mw==null ? 'other tokens: waiting' : 'other tokens '+sg(mw)+' → picks '+(med > mw ? 'better' : med < mw ? 'worse' : 'the same'))+'</small></div>';
     }).join('');
-    var done = rows.filter(function(r){ return r.max != null; });
-    var hit20 = done.length ? done.filter(function(r){ return r.max >= 0.2; }).length / done.length : null;
-    var bad30 = done.length ? done.filter(function(r){ return r.min <= -0.3; }).length / done.length : null;
-    var best = done.slice().sort(function(a,b){ return b.max - a.max; })[0];
+    var share = function(list, f){ var d = list.filter(function(r){ return r.max != null && Date.now() - r.t0 >= 36e5; }); return d.length ? Math.round(d.filter(f).length / d.length * 100) : null; };
+    var up20 = function(r){ return r.max >= 0.2; }, dn30 = function(r){ return r.min <= -0.3; };
+    var hit = share(rows, up20), bad = share(rows, dn30), hit0 = share(ctl, up20), bad0 = share(ctl, dn30);
+    var extra = function(t, v, v0, cls){ return v == null ? '' : '<div class="mvr-c"><span>'+t+'</span><b class="'+cls+'">'+v+'%</b><small>of picks, at any point</small><small>'+(v0 == null ? 'other tokens: waiting' : 'other tokens '+v0+'%')+'</small></div>'; };
     box.innerHTML = '<div class="mvr-h">📊 Track record · '+(kind==='gem'?'Early Gems':'Movers')+' <small>'+rows.length+' picks followed on this device</small>'+
       '<button class="mvr-reset" type="button">reset</button></div>'+
-      '<div class="mvr-grid">'+cells+
-      (hit20!=null ? '<div class="mvr-c"><span>reached +20%</span><b class="up">'+Math.round(hit20*100)+'%</b><small>at any point after spotted</small></div>' : '')+
-      (bad30!=null ? '<div class="mvr-c"><span>fell −30%</span><b class="down">'+Math.round(bad30*100)+'%</b><small>at any point after spotted</small></div>' : '')+
-      '</div>'+
-      (best && best.max > 0 ? '<div class="mvr-sub">Best so far: <b>'+best.sym+'</b> peaked '+(best.max*100).toFixed(0)+'% above its spotted price. Results are measured from the price when the scanner first listed each token — the honest test of whether its picks work.</div>' : '');
+      '<div class="mvr-grid">'+cells+extra('reached +20%', hit, hit0, 'up')+extra('fell −30%', bad, bad0, 'down')+'</div>'+
+      '<div class="mvr-sub">Each scan’s top 10 is followed for 24 hours, next to ten <b>other tokens</b> of similar age and size picked at random from the same scan. If the picks don’t beat those, the ranking isn’t helping. A token whose liquidity disappears counts as −100%.</div>';
   }
 
 
@@ -4371,27 +4316,14 @@ function aryxBackToLanding(){
 
   // token row for a theme list (looser than the mover/gem gates: themes include tiny new launches)
   function themeToken(p){
-    var liq = (p.liquidity && p.liquidity.usd) || 0, vol = (p.volume && p.volume.h24) || 0;
-    if(liq < 5000 || vol < 5000) return null;
-    var ch = p.priceChange || {}, h1 = +ch.h1 || 0, h6 = +ch.h6 || 0, h24 = +ch.h24 || 0;
-    var tx = (p.txns && p.txns.h1) || {}, buys = +tx.buys || 0, sells = +tx.sells || 0, bp = buys+sells ? buys/(buys+sells) : null;
-    var ageH = p.pairCreatedAt ? (Date.now() - p.pairCreatedAt)/3600000 : 9999;
-    var vh1 = (p.volume && +p.volume.h1) || 0, vh6 = (p.volume && +p.volume.h6) || 0, accel = ageH >= 6 && vh6 > 0 ? vh1/(vh6/6) : 0;
-    var s = 0, tags = [];
-    if(h1 > 0){ s += 1.5; tags.push(['H1 ↑ '+h1.toFixed(0)+'%', 0]); }
-    if(buys+sells >= 15 && bp >= 0.6){ s += 1.2; tags.push(['Buy pressure', 0]); }
-    if(buys+sells >= 15 && bp <= 0.4){ s -= 1.5; tags.push(['Sell pressure', 1]); }
-    if(accel >= 2 && h1 > 0){ s += 1.2; tags.push(['Vol surge ×'+accel.toFixed(1), 0]); }
-    if(liq >= 50000){ s += 1; tags.push(['Liquid', 0]); }
-    if(ageH < 6){ s -= 1.5; tags.push(['Under 6h old — most fail', 1]); }
-    else if(ageH < 24){ s += 0.5; tags.push(['New '+fmtAge(ageH), 0]); } else if(ageH < 72) s += 0.8;
-    if(h24 > 150){ s -= 1.5; tags.push(['Already ran', 1]); }
-    var name = (p.baseToken && p.baseToken.name) || '';
-    if(/official|\breal\b|original|verified|\bv2\b/i.test(name)) { s -= 1; tags.push(['Claims official', 1]); }
-    return { sym:(p.baseToken && p.baseToken.symbol) || '?', name:name, chain:p.chainId, addr:(p.baseToken && p.baseToken.address), pair:p.pairAddress, url:p.url,
-      price:+p.priceUsd, liq:liq, vol:vol, vh1:vh1, vh6:vh6, mcap:(+p.marketCap || +p.fdv || 0), h1:h1, h6:h6, h24:h24, s:s, pct:Math.max(0, Math.min(100, Math.round(s/6.2*100))),
-      tags:tags, buys:buys, sells:sells, bp:bp, accel:accel, ageH:ageH };
+    var rd = MoverCore.read(p, Date.now()), liq = rd.liq, vol = rd.vol;
+    if(liq < 5000 || vol < 5000 || rd.trap || rd.asset) return null;
+    var m = MoverCore.judge(rd);                       // the same score as Movers and Gems (tokens under 6 hours old score 0)
+    if(m.ageH < 6) m.tags.unshift(['Under 6h old — most fail', 1]);
+    if(/official|\breal\b|original|verified|\bv2\b/i.test(m.name)) dock(m, 'Claims official');
+    return m;
   }
+  function dock(m, why){ m.s *= 0.5; m.pct = Math.round(m.pct * 0.5); m.tags.unshift([why, 1]); }
   function themeHeat(list){
     var n = list.length, new24 = 0, new7 = 0, vol24 = 0, vol1h = 0, a1 = 0, a6 = 0, up = 0, act = 0;
     list.forEach(function(m){ if(m.ageH < 24) new24++; if(m.ageH < 168) new7++; vol24 += m.vol; vol1h += m.vh1; if(m.vh1 > 0){ act++; if(m.h1 > 0) up++; }
@@ -4499,7 +4431,7 @@ function aryxBackToLanding(){
     trends.forEach(function(a){
       var toks = a.keys.map(function(k){ return themeToken(pairs[k]); }).filter(Boolean);
       var bySym = {}; toks.forEach(function(m){ var u = m.sym.toUpperCase(); bySym[u] = (bySym[u] || 0) + 1; });
-      toks.forEach(function(m){ var c = bySym[m.sym.toUpperCase()]; if(c > 1){ m.tags.unshift(['Copycat ×'+c, 1]); m.s -= 0.5; } });
+      toks.forEach(function(m){ var c = bySym[m.sym.toUpperCase()]; if(c > 1) dock(m, 'Copycat ×'+c); });
       toks.sort(function(x,y){ return y.s - x.s || y.vol - x.vol; });
       themeData['auto:'+a.word] = Object.assign({ tokens:toks }, themeHeat(toks));
     });
@@ -4516,9 +4448,9 @@ function aryxBackToLanding(){
       var pool = {}, seenAll = {};   // theme id -> token key -> best pair; every pair seen
       Object.keys(lastPairs).forEach(function(k){ seenAll[k] = lastPairs[k]; });
       res.forEach(function(r){ r.pairs.forEach(function(p){ if(p && p.baseToken){ var k = p.chainId+':'+p.baseToken.address, c = seenAll[k];
-        if(!c || ((p.liquidity&&p.liquidity.usd)||0) > ((c.liquidity&&c.liquidity.usd)||0)) seenAll[k] = p; } }); });
+        if(!c || MoverCore.realLiq(p) > MoverCore.realLiq(c)) seenAll[k] = p; } }); });
       function put(id, p){ if(!p || !p.baseToken) return; var k = p.chainId+':'+p.baseToken.address, m = pool[id] || (pool[id] = {});
-        var liq = (p.liquidity && p.liquidity.usd) || 0, cur = m[k]; if(!cur || liq > ((cur.liquidity && cur.liquidity.usd) || 0)) m[k] = p; }
+        var cur = m[k]; if(!cur || MoverCore.realLiq(p) > MoverCore.realLiq(cur)) m[k] = p; }
       res.forEach(function(r){ var t = themes.filter(function(x){ return x.id === r.id; })[0]; if(!t) return;
         r.pairs.forEach(function(p){ var txt = ((p.baseToken && p.baseToken.name) || '')+' '+((p.baseToken && p.baseToken.symbol) || ''); if(themeRx(t).test(txt)) put(t.id, p); }); });
       // tokens from the main scan that match a theme count too
@@ -4528,7 +4460,7 @@ function aryxBackToLanding(){
       themes.forEach(function(t){
         var list = Object.keys(pool[t.id] || {}).map(function(k){ return themeToken(pool[t.id][k]); }).filter(Boolean);
         var bySym = {}; list.forEach(function(m){ var u = m.sym.toUpperCase(); bySym[u] = (bySym[u] || 0) + 1; });
-        list.forEach(function(m){ var c = bySym[m.sym.toUpperCase()]; if(c > 1){ m.tags.unshift(['Copycat ×'+c, 1]); m.s -= 0.5; m.pct = Math.max(0, Math.round(m.s/6.2*100)); } });
+        list.forEach(function(m){ var c = bySym[m.sym.toUpperCase()]; if(c > 1) dock(m, 'Copycat ×'+c); });
         list.sort(function(a,b){ return b.s - a.s || b.vol - a.vol; });
         themeData[t.id] = Object.assign({ tokens:list }, themeHeat(list));
       });
@@ -4539,7 +4471,7 @@ function aryxBackToLanding(){
   function checkThemeSafety(){
     var d = themeData[themeSel]; if(!d) return Promise.resolve();
     var id = themeSel;
-    d.tokens.slice(0, 20).forEach(function(m){ if(m.safety) return; cachedSafety(m).then(function(sf){ m.safety = sf;
+    d.tokens.slice(0, 20).forEach(function(m){ if(m.safety) return; cachedSafety(m).then(function(sf){ if(!m.safety){ m.safety = sf; safetyAdjust(m); }
       d.tokens = d.tokens.filter(function(x){ return !(x.safety && x.safety.v === 'danger' && /honeypot|cannot sell|non-transferable|freeze|frozen|seize/.test(x.safety.why)); });
       if(mode === 'themes' && themeSel === id) applyFilters(); }); });
     return Promise.resolve();
@@ -4630,7 +4562,7 @@ function aryxBackToLanding(){
     sel.value = allThemes().some(function(t){ return t.id === cur; }) ? cur : '';
   }
 
-  function fmtAge(h){ if(h==null||h>=9999) return '—'; if(h<1) return Math.max(1,Math.round(h*60))+'m'; if(h<48) return Math.round(h)+'h'; if(h<24*60) return Math.round(h/24)+'d'; return Math.round(h/24/30)+'mo'; }
+  function fmtAge(h){ if(h==null||h===9999) return '—'; if(h<1) return Math.max(1,Math.round(h*60))+'m'; if(h<48) return Math.round(h)+'h'; if(h<24*60) return Math.round(h/24)+'d'; return h<24*365 ? Math.round(h/24/30)+'mo' : (h/24/365).toFixed(1).replace('.0','')+'y'; }
   function flowBar(m){
     var n=(m.buys||0)+(m.sells||0); if(!n) return '';
     var b=Math.round(m.buys/n*100);
@@ -4638,31 +4570,51 @@ function aryxBackToLanding(){
       '<div class="mv-flow-bar"><i style="width:'+b+'%"></i></div>'+
       '<span class="mv-flow-lbl"><b class="up">'+m.buys+'</b> buys · <b class="down">'+m.sells+'</b> sells <small>1h</small>'+
       (m.accel?' · vol <b class="'+(m.accel>=1.5?'up':'')+'">×'+m.accel.toFixed(1)+'</b> <small>vs prior 6h pace</small>':'')+
-      ' · age '+fmtAge(m.ageH)+'</span></div>';
+      '</span></div>';
   }
 
+  // a move that began less than that long ago has no honest reading for the window: show a dash, not a repeated number
+  function chg(lbl, v){ var big = Math.abs(v) >= 1000; return '<span><i>'+lbl+'</i><b class="'+(v>0?'up':v<0?'down':'')+'">'+(v==null ? '—' : (big?'>':'')+(v>0?'+':v<0?'−':'')+(big ? '999' : Math.abs(v) >= 10 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(1))+'%')+'</b></span>'; }
+  function riskRow(m){
+    if(!m.risk) return '';
+    var young = m.ageH < 6;
+    return '<div class="mv-odds"><span class="r-'+m.risk.id+'" title="'+(young ? 'Tokens under 6 hours old: most fall sharply within the hour' : 'Of 100 measured readings like this one, '+m.halved+' halved within 24 hours')+'"><i>crash risk</i><b>'+m.risk.name+'</b><small>'+(young ? 'too new to judge' : m.halved+' in 100 halved in a day')+'</small></span>'+
+      '<span class="u-'+m.room.id+'" title="Of 100 measured readings like this one, '+m.ran+' touched +50% within 24 hours"><i>room to run</i><b>'+m.room.name+'</b><small>'+m.ran+' in 100 hit +50% in a day</small></span></div>';
+  }
+  function renderOut(){
+    var box = document.getElementById('moverOut'); if(!box) return;
+    var o = mode === 'themes' ? null : leftOut[mode === 'gems' ? 'gem' : 'mv']; box.hidden = !o; if(!o) return;
+    var part = function(n, t){ return n ? '<b>'+n+'</b> '+t : ''; };
+    var bits = [part(o.trap, 'traps (fake liquidity or faked trades)'), part(o.copy, 'copies of bigger tokens'), part(o.young, 'under 6 hours old'), part(o.thin, 'too thin to sell'),
+      part(o.asset, 'stablecoins, wrapped coins and tokenized stocks'), part(o.flat, 'not rising')].filter(Boolean);
+    var src = mode === 'gems' ? allGems : allMovers, n = src.filter(function(m){ return m.risky; }).length;
+    box.innerHTML = (bits.length ? 'Left out of this scan: '+bits.join(' · ')+'. ' : '')+
+      (n ? '<b>'+n+'</b> more at high crash risk '+(showRisky ? 'shown at the bottom ' : 'hidden ')+'<button type="button" class="mv-risky">'+(showRisky ? 'hide them' : 'show them')+'</button>' : '');
+  }
   function render(rows){
-    if(mode === 'movers'){ try{ window.__aryxTopMover = rows && rows[0] ? rows[0] : null; }catch(e){} }
+    if(mode === 'movers'){ try{ window.__aryxTopMover = rows.reduce(function(a, m){ return m.s > (a ? a.s : 0) ? m : a; }, null); }catch(e){} }
     if(!rows.length){ listEl.innerHTML = '<div class="mover-empty">'+(mode==='themes'
       ? (themeAt ? 'No tokens in this theme pass the filters — loosen min liquidity, the chain filter, or turn off “Safe only” (theme tokens are often too new to check).' : 'Measuring theme activity…')
       : mode==='gems'
-      ? 'No early gems pass the filters right now — fresh launches are either too thin, already pumped, or being sold into. New tokens appear constantly; the scan repeats every 5 minutes.'
-      : 'No clean early setups right now — trending tokens are either too illiquid or already ran. Try again shortly.')+'</div>'; return; }
+      ? 'No gem passes right now: what is young and small enough is either too thin or at high crash risk. The scan repeats every 5 minutes.'
+      : 'No mover passes right now: nothing is rising with real liquidity and a low enough crash risk. The scan repeats every 5 minutes.')+'</div>'; return; }
     var SAFE = { ok:['✓ safe-ish','ok'], caution:['⚠ caution','caution'], danger:['⛔ danger','danger'], '?':['? unchecked','unk'] };
     listEl.innerHTML = rows.map(function(m){
-      var cls = m.h1>=0?'up':'down';
-      var tags = m.tags.slice().sort(function(a,b){ return b[1]-a[1]; }).slice(0,4).map(function(t){ return '<span class="mover-tag'+(t[1]?' warn':'')+'">'+t[0]+'</span>'; }).join('');
-      var sv = (m.safety && m.safety.v) || '?';
-      var sl = SAFE[sv] || SAFE['?'];
-      var pill = '<span class="mv-safe '+sl[1]+'" title="'+((m.safety&&m.safety.why)||'')+'">'+sl[0]+'</span>';
+      var tags = m.tags.slice().sort(function(a,b){ return b[1]-a[1]; }).slice(0,5).map(function(t){ return '<span class="mover-tag'+(t[1]?' warn':'')+'">'+escH(t[0])+'</span>'; }).join('');
+      var sv = (m.safety && m.safety.v) || '?', sl = SAFE[sv] || SAFE['?'];
+      var pill = '<span class="mv-safe '+sl[1]+'" title="'+escH((m.safety&&m.safety.why)||'')+'">'+sl[0]+'</span>';
+      var why = m.safety && (sv === 'caution' || sv === 'danger') ? '<div class="mv-why">'+escH(m.safety.why)+'</div>' : '';
       var thm = themesOf((m.name||'')+' '+m.sym).slice(0, 2).map(function(t){ return '<span class="mover-tag th-chip">'+escH(t.icon||'🏷️')+' '+escH(t.name)+'</span>'; }).join('');
-      return '<div class="mover-row" data-chain="'+m.chain+'" data-addr="'+(m.addr||'')+'" data-url="'+(m.url||'')+'">'+
-        '<div class="mover-top"><span class="mover-sym">'+escH(m.sym)+'<small> · '+escH(m.chain)+'</small></span>'+
-        '<span class="mover-chg '+cls+'">'+(m.h1>=0?'+':'')+m.h1.toFixed(1)+'% <small style="opacity:.6">1h</small></span></div>'+
-        '<div class="mover-score"><div class="mover-bar"><span style="width:'+m.pct+'%"></span></div><span class="mover-pct">'+m.pct+'</span></div>'+
-        '<div class="mover-tags">'+pill+thm+tags+'</div>'+
+      var fake = m.liqShown > m.liq * 1.6 ? ' <small>(site shows '+fmtUsd(m.liqShown)+')</small>' : '';
+      return '<div class="mover-row" data-chain="'+escH(m.chain)+'" data-addr="'+escH(m.addr||'')+'" data-url="'+escH(safeUrl(m.url))+'">'+
+        '<div class="mover-top"><span class="mover-sym">'+escH(String(m.sym).slice(0,16))+'<small> · '+escH(m.chain)+' · '+fmtAge(m.ageH)+' old</small></span>'+
+        '<span class="mover-pct" title="Room to run, marked down for crash risk">'+m.pct+'<small>/100</small></span></div>'+
+        '<div class="mover-bar"><span style="width:'+m.pct+'%"></span></div>'+
+        '<div class="mv-ch">'+chg('5m', m.m5)+chg('1h', m.h1)+chg('6h', m.h6)+chg('24h', m.h24)+'</div>'+
+        riskRow(m)+
+        '<div class="mover-tags">'+pill+thm+tags+'</div>'+why+
         flowBar(m)+holderLine(m)+
-        '<div class="mover-price">'+fmtPrice(m.price)+' · '+(m.mcap?'mc '+fmtUsd(m.mcap)+' · ':'')+'liq '+fmtUsd(m.liq)+' · vol '+fmtUsd(m.vol)+' · 24h '+(m.h24>=0?'+':'')+m.h24.toFixed(0)+'%</div>'+
+        '<div class="mover-price">'+fmtPrice(m.price)+' · '+(m.mcap?'mc '+fmtUsd(m.mcap)+' · ':'')+'liq '+fmtUsd(m.liq)+fake+' · vol '+fmtUsd(m.vol)+'</div>'+
         '<div class="mv-links" onclick="event.stopPropagation()">'+safetyLinks(m)+'</div></div>';
     }).join('');
   }
@@ -4675,8 +4627,8 @@ function aryxBackToLanding(){
 
     // 1) collect trending / boosted token addresses (both endpoints), dedupe
     Promise.all([ getJSON(BOOSTS).catch(function(){return [];}), getJSON(LATEST).catch(function(){return [];}),
-                  getJSON(PROFILES).catch(function(){return [];}),
-                  Promise.all([1,2,3,4,5].map(function(pg){ return getJSON(GT_NEW+pg).catch(function(){ return {}; }); })) ])
+                  Promise.all(DS_LISTS.map(function(u){ return getJSON('https://api.dexscreener.com/'+u).catch(function(){ return []; }); })),
+                  gtPages() ])
     .then(function(res){
       var items = [].concat(res[0]||[], res[1]||[]);
       var boosted = {};
@@ -4687,8 +4639,9 @@ function aryxBackToLanding(){
         (byChain[it.chainId] = byChain[it.chainId] || []).push(it.tokenAddress);
       }
       items.forEach(function(it){ if(it && it.tokenAddress && it.chainId) boosted[it.chainId+':'+it.tokenAddress] = true; add(it); });
-      (Array.isArray(res[2]) ? res[2] : []).forEach(add);   // new listings (not boosted)
-      (res[3] || []).forEach(function(page){                 // GeckoTerminal new pools
+      (res[2] || []).forEach(function(l){ (Array.isArray(l) ? l : []).forEach(add); });   // new & updated listings, ads, takeovers
+      poolDue().forEach(function(k){ var i = k.indexOf(':'); add({ chainId:k.slice(0, i), tokenAddress:k.slice(i + 1) }); });
+      (res[3] || []).forEach(function(page){                 // GeckoTerminal trending & new pools
         ((page && page.data) || []).forEach(function(pool){
           var id = pool && pool.relationships && pool.relationships.base_token && pool.relationships.base_token.data && pool.relationships.base_token.data.id;
           if(!id) return; var cut = id.indexOf('_'); if(cut < 0) return;
@@ -4698,59 +4651,61 @@ function aryxBackToLanding(){
       // 2) fetch pair data: trending token addresses (chunks) + major-cap searches
       var calls = [];
       Object.keys(byChain).forEach(function(chain){
-        var addrs = byChain[chain].slice(0, 150);
+        var addrs = byChain[chain].slice(0, 240);
         for(var i=0;i<addrs.length;i+=30){
           calls.push(tokenPairs(chain, addrs.slice(i, i+30)));
         }
       });
-      MAJORS.forEach(function(t){ calls.push(getJSON(SEARCH + encodeURIComponent(t)).catch(function(){ return {pairs:[]}; })); });
+      MAJORS.concat(DEXES).forEach(function(t){ calls.push(getJSON(SEARCH + encodeURIComponent(t)).catch(function(){ return {pairs:[]}; })); });
       if(!calls.length){ render([]); scanning=false; if(scanBtn) scanBtn.textContent='↻ scan'; return; }
       var nTokens = 0;
 
       Promise.all(calls).then(function(results){
-        var bestByToken = {};
+        // every pool of every token -> the one pool that really represents it -> honest numbers
+        var pools = {}, bestByToken = {}, read = [], now = Date.now();
         results.forEach(function(r){
           (r && r.pairs || []).forEach(function(p){
             if(!p || !p.baseToken) return;
             var key = p.chainId+':'+p.baseToken.address;
             p._boosted = !!boosted[key]; p._disc = !!seen[key];
-            // keep the deepest-liquidity pair per token
-            var cur = bestByToken[key];
-            var liq = (p.liquidity && p.liquidity.usd) || 0;
-            if(!cur || liq > ((cur.liquidity && cur.liquidity.usd) || 0)) bestByToken[key] = p;
+            (pools[key] = pools[key] || []).push(p);
           });
         });
-        var out = [];
-        nTokens = Object.keys(bestByToken).length; lastPairs = bestByToken;
-        Object.keys(bestByToken).forEach(function(k){ var m = score(bestByToken[k]); if(m){ m.name = (bestByToken[k].baseToken||{}).name || ''; persist(m,'mv'); if(m.s >= 3) out.push(m); } });
-        Object.keys(bestByToken).forEach(function(k){ var p = bestByToken[k]; observe(k, +p.priceUsd); });
-        out.sort(function(a,b){ return b.s - a.s; });
-        var pool = out.slice(0, 40);
-        var gems = [];
-        Object.keys(bestByToken).forEach(function(k){ var g = gemScore(bestByToken[k]); if(g){ g.name = (bestByToken[k].baseToken||{}).name || ''; persist(g,'gem'); if(g.s >= 4) gems.push(g); } });
-        gems.sort(function(a,b){ return b.s - a.s; });
-        var gemPool = gems.slice(0, 30);
-        // flag copycats: several different contracts using the same ticker in one list
-        [pool, gemPool].forEach(function(list){ var bySym = {}; list.forEach(function(m){ var u = String(m.sym).toUpperCase(); bySym[u] = (bySym[u]||0) + 1; });
-          list.forEach(function(m){ var c = bySym[String(m.sym).toUpperCase()]; if(c > 1){ m.tags.unshift(['Copycat ×'+c, 1]); m.s -= 0.7; m.pct = Math.max(0, Math.min(100, Math.round(m.s / (m.gem?13:10.5) * 100))); } }); });
+        Object.keys(pools).forEach(function(k){ var pk = MoverCore.pick(pools[k]); if(!pk) return; bestByToken[k] = pk.pair;
+          var m = MoverCore.read(pk, now); m.boosted = pk.pair._boosted; read.push(m); observe(k, m.price, pk.deep); });
+        nTokens = read.length; lastPairs = bestByToken;
+        MoverCore.copycats(read); keepInPool(read);
+        var res2 = { mv:MoverCore.rank(read, 'mv'), gem:MoverCore.rank(read, 'gem') };
+        var pool = res2.mv.list.slice(0, 40), gemPool = res2.gem.list.slice(0, 40);
+        pool.forEach(function(m){ sinceSpotted(m, 'mv'); }); gemPool.forEach(function(m){ sinceSpotted(m, 'gem'); });
+        leftOut = { mv:res2.mv.out, gem:res2.gem.out }; scanned = read;
         // 3) show the lists now; safety results arrive one by one (the service allows ~24 lookups a minute) and are remembered
         function notRug(m){ return !(m.safety && m.safety.v==='danger' && /honeypot|cannot sell|non-transferable|freeze|frozen|seize/.test(m.safety.why)); }
         allMovers = pool; allGems = gemPool;
         applyFilters();
         startWatch();   // begin drop-alert monitoring on the fresh list
         remember(allMovers, 'mv'); remember(allGems, 'gem');
-        logPicks(allMovers, 'mv'); logPicks(allGems, 'gem'); saveRec(); renderRecord();
+        saveRec(); renderRecord();
         lastScan = Date.now(); lastSeen = nTokens; updateStatus();
         if(mode === 'themes') scanThemes(true);
         scanning = false;
         if(scanBtn) scanBtn.textContent = '↻ scan';
         var reTimer = null;
         function refresh(){ if(reTimer) return; reTimer = setTimeout(function(){ reTimer = null;
-          allMovers = allMovers.filter(notRug); allGems = allGems.filter(notRug).filter(function(m){ return m.s >= 4; });
+          allMovers = allMovers.filter(notRug); allGems = allGems.filter(notRug);
           if(mode !== 'themes') applyFilters(); updateStatus(); }, 250); }
         // check what is on screen first: the current mode's list by rank, then the other list
-        var order = mode === 'gems' ? gemPool.concat(pool) : pool.concat(gemPool);
-        order.forEach(function(m){ checkSafety(m).then(function(sres){ m.safety = sres; if(m.gem && !m._adj){ m._adj = 1; gemAdjust(m); } refresh(); }); });
+        var order = mode === 'gems' ? gemPool.concat(pool) : pool.concat(gemPool), pass = filterFn();
+        var first = function(m){ return pass(m) && !m.risky; };
+        order = order.filter(first).concat(order.filter(function(m){ return !first(m); }));
+        var logged = {};
+        function logWhenKnown(list, kind){                   // a pick counts once its safety result is in, at the price it was first listed
+          if(logged[kind]) return; var top = list.filter(function(m){ return m.s > 0 && notRug(m); }).sort(function(a,b){ return b.s - a.s; }).slice(0, 10);
+          if(!top.length) return;
+          if(top.some(function(m){ return !m.safety; })) return;
+          logged[kind] = 1; logPicks(top, kind); logControls(kind); saveRec(); renderRecord();
+        }
+        order.forEach(function(m){ checkSafety(m).then(function(sres){ m.safety = sres; if(!m._adj){ m._adj = 1; safetyAdjust(m); } refresh(); logWhenKnown(pool, 'mv'); logWhenKnown(gemPool, 'gem'); }); });
       });
     }).catch(function(){
       listEl.innerHTML = '<div class="mover-empty">Couldn’t reach the DEX scanner right now. Tap “scan” to retry.</div>';
@@ -4758,36 +4713,34 @@ function aryxBackToLanding(){
     });
   }
 
-  function applyFilters(){
-    if(!listEl) return;
-    var chain = (document.getElementById('mvChain')||{}).value || '';
-    var minLiq = +(((document.getElementById('mvLiq')||{}).value) || 0);
-    var minVol = +(((document.getElementById('mvVol')||{}).value) || 0);
-    var safeOnly = !!((document.getElementById('mvSafe')||{}).checked);
-    var capBand = ((document.getElementById('mvMcap')||{}).value) || '0';
-    var capLo = 0, capHi = Infinity;
+  function filterFn(){
+    var val = function(id){ return ((document.getElementById(id)||{}).value) || ''; };
+    var chain = val('mvChain'), minLiq = +val('mvLiq') || 0, minVol = +val('mvVol') || 0, capBand = val('mvMcap') || '0', capLo = 0, capHi = Infinity;
     if(capBand !== '0'){ var pr = capBand.split('-'); capLo = +pr[0] || 0; capHi = pr[1] ? +pr[1] : Infinity; }
-    var src = mode === 'themes' ? ((themeData[themeSel] || {}).tokens || []) : mode === 'gems' ? allGems : allMovers;
-    var thF = mode === 'themes' ? '' : ((document.getElementById('mvTheme')||{}).value || '');
-    var thObj = thF ? allThemes().filter(function(t){ return t.id === thF; })[0] : null;
-    var rows = src.filter(function(m){
+    var thF = mode === 'themes' ? '' : val('mvTheme'), thObj = thF ? allThemes().filter(function(t){ return t.id === thF; })[0] : null;
+    return function(m){
       if(thObj && !themeRx(thObj).test((m.name||'')+' '+m.sym)) return false;
       if(chain && m.chain !== chain) return false;
-      if(m.liq < minLiq) return false;
-      if(m.vol < minVol) return false;
-      if(capBand !== '0'){ if(!m.mcap || m.mcap < capLo || m.mcap >= capHi) return false; }
-      if(safeOnly && !(m.safety && m.safety.v === 'ok')) return false;
-      return true;
-    });
+      if(m.liq < minLiq || m.vol < minVol) return false;
+      return capBand === '0' || !!(m.mcap && m.mcap >= capLo && m.mcap < capHi);
+    };
+  }
+  function applyFilters(){
+    if(!listEl) return;
+    var safeOnly = !!((document.getElementById('mvSafe')||{}).checked), pass = filterFn();
+    var src = mode === 'themes' ? ((themeData[themeSel] || {}).tokens || []) : mode === 'gems' ? allGems : allMovers;
+    renderOut();
+    if(mode !== 'themes' && !showRisky) src = src.filter(function(m){ return !m.risky; });
+    var rows = src.filter(function(m){ return pass(m) && (!safeOnly || !!(m.safety && m.safety.v === 'ok')); });
     if(!src.length){ render([]); return; }
     var sortBy = ((document.getElementById('mvSort')||{}).value) || 's';
-    var key = { s:function(m){ return m.s; }, mcap:function(m){ return -(m.mcap||1e15); }, h1:function(m){ return m.h1; }, accel:function(m){ return m.accel||0; },
-                bp:function(m){ return m.bp==null?-1:m.bp; }, age:function(m){ return -(m.ageH==null?9999:m.ageH); } }[sortBy] || function(m){ return m.s; };
+    var key = { s:function(m){ return m.s; }, mcap:function(m){ return -(m.mcap||1e15); }, h1:function(m){ return m.h1; }, crash:function(m){ return m.crash == null ? -9 : -m.crash; }, run:function(m){ return m.run || 0; },
+                accel:function(m){ return m.accel||0; }, bp:function(m){ return m.bp==null?-1:m.bp; }, age:function(m){ return -(m.ageH==null?9999:m.ageH); } }[sortBy] || function(m){ return m.s; };
     rows.sort(function(a,b){ return key(b) - key(a) || b.s - a.s; });
     if(!rows.length){
       var hiddenBySafe = safeOnly ? src.filter(function(m){ return !(m.safety && m.safety.v === 'ok'); }).length : 0;
-      var waiting = safeOnly ? src.filter(function(m){ return !m.safety; }).length : 0;
-      if(waiting){ listEl.innerHTML = '<div class="mover-loading">checking token safety — '+(src.length - waiting)+' of '+src.length+' done. Tokens appear here as they pass (the free safety service allows about 24 checks a minute; results are remembered for 6 hours).</div>'; return; }
+      var cand = src.filter(pass), waiting = safeOnly ? cand.filter(function(m){ return !m.safety; }).length : 0;
+      if(waiting){ listEl.innerHTML = '<div class="mover-loading">checking token safety — '+(cand.length - waiting)+' of '+cand.length+' done. Tokens appear here as they pass (the free safety service allows about 24 checks a minute; results are remembered for 6 hours).</div>'; return; }
       listEl.innerHTML = '<div class="mover-empty">'+(mode==='themes' && hiddenBySafe
         ? hiddenBySafe+' token'+(hiddenBySafe>1?'s':'')+' in this theme '+(hiddenBySafe>1?'are':'is')+' hidden by “Safe only” — theme tokens are often too new for the automated safety scan, or got flagged. Turn it off to see them, then check each contract yourself.'
         : 'No tokens match these filters. Loosen the chain / cap band, lower min liquidity, or turn off “Safe only”.')+'</div>';
@@ -4820,20 +4773,21 @@ function aryxBackToLanding(){
     if(!dropped.length){ box.hidden=true; box.innerHTML=''; return; }
     dropped.sort(function(a,b){ return a.pct-b.pct; });
     box.hidden=false;
-    box.innerHTML='⚠ <b>Dropping fast:</b> '+dropped.slice(0,10).map(function(d){ return d.sym+' '+d.pct.toFixed(0)+'%'; }).join(' · ')+' — consider exiting / stop-loss.';
+    box.innerHTML='⚠ <b>Dropping fast:</b> '+dropped.slice(0,10).map(function(d){ return escH(String(d.sym).slice(0,16))+' '+d.pct.toFixed(0)+'%'; }).join(' · ')+' — consider exiting / stop-loss.';
   }
   function checkDrops(){
     var byChain={};
     var want={}; Object.keys(tracked).forEach(function(k){ want[k]=tracked[k]; });
     var pend=pendingKeys(); Object.keys(pend).forEach(function(k){ if(!want[k]) want[k]=pend[k]; });
-    Object.keys(want).slice(0,150).forEach(function(k){ var t=want[k]; (byChain[t.chain]=byChain[t.chain]||[]).push(t.addr); });
+    Object.keys(want).slice(0,300).forEach(function(k){ var t=want[k]; (byChain[t.chain]=byChain[t.chain]||[]).push(t.addr); });
     var calls=[];
     Object.keys(byChain).forEach(function(chain){ var a=byChain[chain]; for(var i=0;i<a.length;i+=30) calls.push(tokenPairs(chain, a.slice(i,i+30))); });
     if(!calls.length) return;
     Promise.all(calls).then(function(results){
-      var pbt={};
-      results.forEach(function(r){ (r&&r.pairs||[]).forEach(function(p){ if(!p||!p.baseToken)return; var key=p.chainId+':'+p.baseToken.address; var liq=(p.liquidity&&p.liquidity.usd)||0; if(!pbt[key]||liq>pbt[key].liq) pbt[key]={ price:+p.priceUsd, liq:liq }; }); });
-      Object.keys(pbt).forEach(function(k){ observe(k, pbt[k].price); }); saveRec(); renderRecord();
+      var pbt={}, pools={};
+      results.forEach(function(r){ (r&&r.pairs||[]).forEach(function(p){ if(!p||!p.baseToken)return; var key=p.chainId+':'+p.baseToken.address; (pools[key]=pools[key]||[]).push(p); }); });
+      Object.keys(pools).forEach(function(k){ var pk=MoverCore.pick(pools[k]); if(pk) pbt[k]={ price:+pk.pair.priceUsd, liq:pk.deep }; });
+      Object.keys(pbt).forEach(function(k){ observe(k, pbt[k].price, pbt[k].liq); }); saveRec(); renderRecord();
       var thr=-Math.abs(dropPct()), dropped=[];
       Object.keys(tracked).forEach(function(k){
         var t=tracked[k], pd=pbt[k]; if(!pd||!t.base) return;
@@ -4841,7 +4795,7 @@ function aryxBackToLanding(){
         if(pct<=thr){
           dropped.push({ sym:t.sym, pct:pct });
           var row=document.querySelector('.mover-row[data-addr="'+t.addr+'"]');
-          if(row){ row.classList.add('dropping'); var chg=row.querySelector('.mover-chg'); if(chg){ chg.textContent=pct.toFixed(1)+'% ⚠'; chg.className='mover-chg down'; } }
+          if(row){ row.classList.add('dropping'); var al=row.querySelector('.mv-drop'); if(!al){ al=document.createElement('div'); al.className='mv-drop'; row.insertBefore(al,row.children[1]); } al.textContent='⚠ '+pct.toFixed(1)+'% since it was listed'; }
           if(!t.alerted){ t.alerted=true; notifyDrop(t.sym,pct); }
         }
       });
@@ -4880,7 +4834,7 @@ function aryxBackToLanding(){
       if(m === mode) return; mode = m;
       modeEl.querySelectorAll('button').forEach(function(b){ b.classList.toggle('is-on', b.dataset.m === m); });
       var t = document.getElementById('moverTitle');
-      if(t) t.textContent = m === 'gems' ? '💎 Early Gems — fresh small caps before the move' : m === 'themes' ? '🔥 Themes — narratives heating up' : '🚀 Early Movers — bullish setups forming';
+      if(t) t.textContent = m === 'gems' ? '💎 Early Gems — young small caps that survived' : m === 'themes' ? '🔥 Themes — narratives heating up' : '🚀 Early Movers — rising, with room to run';
       var gn = document.getElementById('gemNote'); if(gn) gn.hidden = m !== 'gems';
       var tn = document.getElementById('themeNote'); if(tn) tn.hidden = m !== 'themes';
       var tv = document.getElementById('themeView'); if(tv) tv.hidden = m !== 'themes';
@@ -4891,6 +4845,7 @@ function aryxBackToLanding(){
                  else if(moverLiq != null){ liqEl.value = moverLiq; moverLiq = null; } }
       if(m === 'themes') scanThemes();
       try{ localStorage.setItem('aryx.mvMode', m); }catch(e){}
+      if(m !== 'themes'){ var ps = filterFn(); gpFirst((m === 'gems' ? allGems : allMovers).filter(function(x){ return ps(x) && !x.risky; })); }
       applyFilters(); updateStatus(); renderRecord();
     }
     if(modeEl) modeEl.addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) setMode(b.dataset.m); });
@@ -4912,6 +4867,8 @@ function aryxBackToLanding(){
     renderRecord();
     var recBox = document.getElementById('moverRecord');
     if(recBox) recBox.addEventListener('click', function(e){ if(e.target.closest('.mvr-reset') && confirm('Clear the scanner track record on this device?')){ record = {}; saveRec(); renderRecord(); } });
+    var outBox = document.getElementById('moverOut');
+    if(outBox) outBox.addEventListener('click', function(e){ if(e.target.closest('.mv-risky')){ showRisky = !showRisky; applyFilters(); } });
     ['mvChain','mvLiq','mvVol','mvMcap','mvSafe','mvSort','mvTheme'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.addEventListener('change', applyFilters);
     });
@@ -6825,14 +6782,15 @@ function aryxBackToLanding(){
     // --- Top early mover ---
     var mv=window.__aryxTopMover;
     if(mv){
-      html('dMoverV', mv.sym+'<small> · '+mv.chain+'</small>');
+      var esc=function(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
+      html('dMoverV', esc(String(mv.sym).slice(0,16))+'<small> · '+esc(mv.chain)+'</small>');
       html('dMoverC', '<span class="'+(mv.h1>=0?'up':'down')+'">'+(mv.h1>=0?'+':'')+(+mv.h1).toFixed(1)+'% 1h</span>');
       var fu=function(v){ return AryxFX.compact(+v||0); };
       html('dMoverS', 'liq '+fu(mv.liq)+' · vol '+fu(mv.vol)+' · 24h '+((+mv.h24||0)>=0?'+':'')+(+mv.h24||0).toFixed(0)+'%');
       var bar=$('dMoverBar'); if(bar){ bar.style.width=(mv.pct||0)+'%'; bar.style.background=mv.pct>=66?G.ok:mv.pct>=40?G.warn:G.bad; }
       var sv=(mv.safety&&mv.safety.v)||'?', smap={ok:['ok','✓ safe-ish'],caution:['warn','! caution'],danger:['bad','✕ danger']}, sp=smap[sv]||['','? unchecked'];
-      html('dMoverP', cnt('', 'setup '+(mv.pct||0)+'/100')+cnt(sp[0], sp[1]));
-      strip.push(pill(sp[0]||'warn', 'Mover '+mv.sym+' '+(mv.h1>=0?'+':'')+(+mv.h1).toFixed(1)+'%'));
+      html('dMoverP', cnt('', 'score '+(mv.pct||0)+'/100')+(mv.risk?cnt(mv.risk.id==='low'?'ok':mv.risk.id==='medium'?'warn':'bad', 'crash risk '+mv.risk.name.toLowerCase()):'')+cnt(sp[0], sp[1]));
+      strip.push(pill(sp[0]||'warn', 'Mover '+esc(String(mv.sym).slice(0,16))+' '+(mv.h1>=0?'+':'')+(+mv.h1).toFixed(1)+'%'));
     }
 
     // --- Bot (paper wallet) ---
@@ -7396,12 +7354,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .mover-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .mover-sym{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:var(--ax-text);}
 .mover-sym small{color:var(--ax-dim);font-weight:500;}
-.mover-chg{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12.5px;}
-.mover-chg.up{color:var(--ax-up);} .mover-chg.down{color:var(--ax-down);}
-.mover-score{display:flex;align-items:center;gap:8px;}
-.mover-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
+.mv-drop{font-size:11.5px;font-weight:700;color:var(--ax-down);}
+.mv-ch{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.mv-ch span{background:rgba(255,255,255,.03);border-radius:6px;padding:4px 2px;text-align:center;}
+.mv-ch i{display:block;font-style:normal;font-size:9.5px;color:var(--ax-dim);text-transform:uppercase;letter-spacing:.04em;}
+.mv-ch b{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ax-muted);} .mv-ch b.up{color:var(--ax-up);} .mv-ch b.down{color:var(--ax-down);}
+.mv-why{font-size:11px;color:var(--ax-warn);line-height:1.45;}
+.mv-out{font-size:11.5px;color:var(--ax-muted);line-height:1.6;margin:0 0 12px;} .mv-out b{color:var(--ax-text);}
+.mv-out button{font:inherit;color:var(--ax-mint);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;}
+.mv-odds{display:grid;grid-template-columns:1fr 1fr;gap:6px;} .mv-odds span{border-radius:8px;padding:6px 9px;background:rgba(255,255,255,.03);border-left:3px solid var(--ax-dim);min-width:0;}
+.mv-odds i{display:block;font-style:normal;font-size:9.5px;color:var(--ax-dim);text-transform:uppercase;letter-spacing:.04em;} .mv-odds b{font-size:13px;color:var(--ax-text);} .mv-odds small{display:block;font-size:10.5px;color:var(--ax-muted);line-height:1.35;}
+.mv-odds .r-low{border-color:var(--ax-up);} .mv-odds .r-medium{border-color:var(--ax-warn);} .mv-odds .r-high,.mv-odds .r-extreme{border-color:var(--ax-down);} .mv-odds .u-high{border-color:var(--ax-up);} .mv-odds .u-medium{border-color:var(--ax-warn);}
+.mover-note details{margin-top:6px;} .mover-note summary{cursor:pointer;color:var(--ax-mint);font-weight:600;} .mover-note details p{margin:8px 0 0;}
+.mover-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
 .mover-bar>span{display:block;height:100%;background:var(--ax-grad);border-radius:999px;}
-.mover-pct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ax-mint);font-weight:700;}
+.mover-pct{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--ax-mint);font-weight:700;white-space:nowrap;} .mover-pct small{font-size:10px;color:var(--ax-dim);font-weight:500;}
 .mover-tags{display:flex;flex-wrap:wrap;gap:5px;}
 .mover-tag{font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 7px;border-radius:5px;
   background:rgba(0,224,164,.12);color:var(--ax-mint);}

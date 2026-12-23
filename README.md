@@ -48,6 +48,7 @@ app.html            Trading dashboard (live chart + indicators)
 css/                styles.css (site) · app.css (dashboard)
 js/                 main.js (landing) · auth.js (auth client) · app.js (dashboard)
                     signal-core.js (Signal Core v3 + trade levels, shared by app.html and the server)
+                    mover-core.js (Early Movers / Gems: real liquidity, traps, crash risk, score)
                     indicator-record.js (how often each indicator was right, measured; shown on the cards)
                     fx.js (€/$ display currency: live EUR/USDT rate + header switch)
 api/                Vercel serverless functions
@@ -127,14 +128,26 @@ and VWAP on live candles:
   Twelve Data when `TWELVEDATA_API_KEY` is set; otherwise each tile falls back to end-of-day FRED data
   (SP500, NASDAQCOM, VIXCLS, DTWEXBGS, DGS10) and the metals feed, so the section works with no key.
   The Macro tab auto-refreshes every 5 minutes while open.
-- **Early Movers** — DexScreener trending, boosted and newly listed tokens scored on 1h momentum,
-  buy/sell pressure (1h transactions), volume surge vs the 24h pace, turnover and pair age, with
-  sorting and an automatic re-scan every 5 minutes while the tab is open.
-- **💎 Early Gems** (mode inside Early Movers) — brand-new small caps (under ~2 weeks old, $30K–$10M cap)
-  from DexScreener and GeckoTerminal new pools, ranked on accumulation footprints (steady 5m/1h/6h
-  buying, buyers > sellers, rising activity & volume), liquidity depth and socials, and penalised
-  if already pumped. GoPlus holder concentration and LP-lock data adjust the score; concentrated or
-  unlocked tokens are marked caution. A ranking of early setups — not a prediction.
+- **Early Movers** — DEX tokens rising over both 6 and 24 hours, found through DexScreener (boosts, new and
+  updated listings, ads, takeovers, exchange and ticker searches) and GeckoTerminal trending pools, plus every
+  usable token met in earlier scans. Re-scans every 5 minutes while the tab is open.
+- **💎 Early Gems** (mode inside Early Movers) — the same scan narrowed to tokens 6 hours to 2 weeks old with a
+  $30K–$10M market cap.
+- **How Movers and Gems are scored** (`js/mover-core.js`, one file for the app and the tests)
+  - *Liquidity is counted on the money side only.* DEX sites add both sides of a pool, so a scammer can pair
+    worthless tokens with a few dollars and show millions. About a third of the tokens the scan meets are such traps.
+  - *Left out:* fake liquidity, almost no sells against many buys, copies of bigger tokens (same ticker, under a
+    fifth of the market cap), stablecoins, wrapped coins and tokenized stocks, tokens under 6 hours old, pools too
+    thin to sell into. The page shows how many of each.
+  - *Score* = room to run (chance of touching +50% within 24h) × (1 − crash risk / 15%). Crash risk is the chance of
+    losing half within 24h. Tokens that already doubled in a day carry a minimum risk (measured: 15 in 100 halved,
+    40 or more once they tripled). Tokens at high crash risk score 0 and are hidden behind a link.
+  - *Measured* on 21,000 hourly readings of 86 tokens (28 Oct – 22 Dec 2026), always on tokens the formula had not
+    seen. Halved within a day, per 100 readings: low risk 2, medium 7, high 28, extreme 38. Top fifth of the list,
+    previous scoring → this one: Movers halved 9 → 3 and touched +50% 22 → 29; Gems 17 → 5 and 34 → 30.
+  - *Limits:* direction is not predictable (about half were higher a day later at every score, the typical pick
+    slightly lower). Only tokens still trading in December could be sampled, so real crash rates are higher.
+    Holder concentration and unlocked liquidity halve the score as a precaution; there is no history to test them on.
 - **🤖 Auto-Bot — trades the Terminal signal** (paper wallet, no real funds) — a virtual wallet (default
   $10,000, set your own on Reset) that auto-trades Signal Core v3 on real Binance candles: buy when the daily trend
   is up (on 15m/1h/4h, not while price is already stretched), hold while the trend consensus stays up, sell to cash on HOLD/SELL (long-only), 0.1% fee per side, optional
@@ -220,12 +233,11 @@ and VWAP on live candles:
   "Safe only" filter hid everything), paced to its ~30 lookups/minute keyless limit, remembered for 6 hours,
   and rendered as they arrive. Parsers follow the real response shapes (Solana LP burn, pool accounts excluded
   from "top holders", unsimulated sells = caution). Token lookups use `/tokens/v1` (the old endpoint silently
-  dropped tokens). Scoring is age-aware: tokens under 6 hours old are excluded from Movers and Gems (in a live
-  forward test they lost a median 18–61% within the hour), volume surge is measured against the previous six
-  hours, copycat tickers are flagged, and emerging trends are mined only from genuine discovery feeds.
-- **📊 Scanner track record** (Early Movers) — each top-10 pick is followed for 24h on the device;
-  shows % up and median return at 1h/4h/24h. Tokens strengthening across consecutive scans get a
-  "Persistent" bonus; ones fading since spotted are penalised.
+  dropped tokens). Tokens under 6 hours old are excluded from Movers and Gems (in a live
+  forward test they lost a median 18–61% within the hour), and emerging trends are mined only from genuine discovery feeds.
+- **📊 Scanner track record** (Early Movers) — each scan's top 10 is followed for 24h on the device, next to ten
+  random tokens of similar age and size, so the panel shows whether the ranking beats chance. A token whose
+  liquidity disappears counts as −100%.
 - **📊 Stocks tab** — S&P 500, Nasdaq 100, Dow and Russell 2000, big tech (AAPL, MSFT, NVDA, AMZN,
   GOOGL, META, TSLA) and crypto stocks (COIN, MSTR, MARA, RIOT, HOOD, IBIT) via the `/api/feed/stocks`
   proxy (Yahoo Finance → Stooq → Twelve Data, no key needed), each with trend, RSI and the same
